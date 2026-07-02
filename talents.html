@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Neo-Pixel RPG: Talents Expanded</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .talent-page {
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        #game-container {
+            max-height: none !important;
+            min-height: 100vh;
+        }
+
+        .talent-points-panel {
+            text-align: center;
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sub);
+            padding: 20px 25px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .talent-points-panel::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(0, 255, 204, 0.03) 0%, transparent 70%);
+            animation: rotateGlow 20s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotateGlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .talent-points-panel .points-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
+        }
+
+        .talent-points-panel .points-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00ffcc, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(0, 255, 204, 0.3));
+            position: relative;
+            z-index: 1;
+        }
+
+        .talent-points-panel .points-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .talent-tree {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .talent-branch {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 18px;
+            border-radius: var(--radius-sub);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+            position: relative;
+            height: fit-content;
+        }
+
+        .talent-branch:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .talent-branch::-webkit-scrollbar {
+            display: none;
+        }
+        .talent-branch {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .branch-title {
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            padding: 10px 0 12px 0;
+            border-bottom: 2px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            background: rgba(17, 13, 28, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 10;
+            letter-spacing: 1px;
+            color: #fff;
+            border-radius: 4px 4px 0 0;
+        }
+
+        .talent-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .talent-card:not(.locked):not(.maxed)::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(0, 255, 204, 0.05) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .talent-card:not(.locked):not(.maxed):hover::before {
+            opacity: 1;
+        }
+
+        .talent-card:not(.locked):not(.maxed):hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateX(3px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .talent-card.locked {
+            opacity: 0.3;
+            filter: grayscale(100%);
+            cursor: not-allowed;
+        }
+
+        .talent-card.maxed {
+            border-color: var(--accent-color);
+            background: rgba(255, 215, 0, 0.03);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.05), inset 0 0 15px rgba(255, 215, 0, 0.02);
+        }
+
+        .talent-card.maxed::after {
+            content: '✦';
+            position: absolute;
+            top: 5px;
+            right: 8px;
+            font-size: 0.7rem;
+            color: var(--accent-color);
+            opacity: 0.4;
+        }
+
+        .talent-card .talent-info {
+            flex-grow: 1;
+            padding-right: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .talent-card .talent-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .talent-card .talent-name .t-level {
+            color: var(--accent-neon);
+            font-weight: 700;
+            font-size: 0.8rem;
+            background: rgba(0, 255, 204, 0.1);
+            padding: 0 10px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 255, 204, 0.15);
+            white-space: nowrap;
+        }
+
+        .talent-card .talent-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+            line-height: 1.3;
+        }
+
+        .btn-talent {
+            background: linear-gradient(135deg, rgba(0, 255, 204, 0.12) 0%, rgba(0, 242, 254, 0.05) 100%);
+            color: var(--accent-neon);
+            border: 1px solid rgba(0, 255, 204, 0.2);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.8rem;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+            min-width: 85px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            z-index: 1;
+            white-space: nowrap;
+        }
+
+        .btn-talent::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--accent-neon), #00f2fe);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border-radius: 8px;
+        }
+
+        .btn-talent:hover:not(:disabled)::before {
+            opacity: 1;
+        }
+
+        .btn-talent:hover:not(:disabled) {
+            color: #050308;
+            border-color: var(--accent-neon);
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.2), inset 0 0 15px rgba(0, 255, 204, 0.05);
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .btn-talent:active:not(:disabled) {
+            transform: translateY(0px) scale(0.96);
+        }
+
+        .btn-talent:disabled {
+            background: rgba(255, 255, 255, 0.03);
+            color: #444;
+            border-color: transparent;
+            cursor: not-allowed;
+            transform: none;
+            opacity: 0.5;
+        }
+
+        .btn-talent .btn-text {
+            position: relative;
+            z-index: 2;
+        }
+
+        .btn-talent.maxed-btn {
+            background: rgba(255, 215, 0, 0.1);
+            color: var(--accent-color);
+            border-color: rgba(255, 215, 0, 0.2);
+            cursor: default;
+        }
+
+        .btn-talent.maxed-btn::before {
+            display: none;
+        }
+
+        .talent-card.locked .btn-talent {
+            background: rgba(255, 255, 255, 0.02);
+            color: #555;
+            border-color: transparent;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 1024px) {
+            .talent-tree {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .talent-tree {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            .talent-points-panel .points-value {
+                font-size: 2rem;
+            }
+            .talent-card {
+                padding: 12px 14px;
+                flex-wrap: wrap;
+            }
+            .btn-talent {
+                width: 100%;
+                min-width: unset;
+                padding: 10px;
+                white-space: normal;
+            }
+            .talent-card .talent-name {
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .talent-points-panel {
+                padding: 15px;
+            }
+            .talent-points-panel .points-value {
+                font-size: 1.6rem;
+            }
+            .talent-card .talent-name {
+                font-size: 0.8rem;
+            }
+            .talent-card .talent-desc {
+                font-size: 0.7rem;
+            }
+        }
+
+        .talent-card {
+            animation: fadeInCard 0.4s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeInCard {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .talent-card:nth-child(1) { animation-delay: 0.03s; }
+        .talent-card:nth-child(2) { animation-delay: 0.06s; }
+        .talent-card:nth-child(3) { animation-delay: 0.09s; }
+        .talent-card:nth-child(4) { animation-delay: 0.12s; }
+        .talent-card:nth-child(5) { animation-delay: 0.15s; }
+        .talent-card:nth-child(6) { animation-delay: 0.18s; }
+        .talent-card:nth-child(7) { animation-delay: 0.21s; }
+        .talent-card:nth-child(8) { animation-delay: 0.24s; }
+        .talent-card:nth-child(9) { animation-delay: 0.27s; }
+        .talent-card:nth-child(10) { animation-delay: 0.30s; }
+        .talent-card:nth-child(11) { animation-delay: 0.33s; }
+        .talent-card:nth-child(12) { animation-delay: 0.36s; }
+        .talent-card:nth-child(13) { animation-delay: 0.39s; }
+        .talent-card:nth-child(14) { animation-delay: 0.42s; }
+        .talent-card:nth-child(15) { animation-delay: 0.45s; }
+    </style>
+</head>
+<body>
+<div id="game-container">
+    <div class="tabs">
+		<button class="tab-btn" onclick="navigateTo('game.html')">Приключение</button>
+		<button class="tab-btn" onclick="navigateTo('talents.html')">Таланты</button>
+		<button class="tab-btn" onclick="navigateTo('inventory.html')">Инвентарь</button>
+		<button class="tab-btn" onclick="navigateTo('shop.html')">Магазин</button>
+		<button class="tab-btn" onclick="navigateTo('guilds.html')" style="color: var(--accent-gold);">Гильдии</button>
+		<button class="tab-btn" onclick="navigateTo('prestige.html')">Перерождение</button>
+		<button class="tab-btn" onclick="navigateTo('donate.html')">💎 Донат</button>
+	</div>
+
+    <div class="top-bar">
+        <div>
+            <span style="font-weight:600;">Уровень: <span id="hero-level">1</span></span>
+            <div class="xp-container">
+                <div class="xp-bar" id="hero-xp-bar"></div>
+            </div>
+        </div>
+        <div class="currency-display coin">🪙 <span id="gold-display">50</span></div>
+        <div class="currency-display soul">✨ <span id="souls-display">0</span></div>
+    </div>
+
+    <div class="talent-page">
+        <div class="talent-points-panel">
+            <div class="points-label">⚡ Доступно очков талантов</div>
+            <div class="points-value" id="talent-points-display">0</div>
+            <div class="points-hint">Каждый следующий талант требует открытия предыдущего хотя бы на 1 уровень</div>
+        </div>
+        
+        <div class="talent-tree" id="talent-tree-container"></div>
+    </div>
+</div>
+
+<script src="core.js"></script>
+<script>
+    const talentTreeData = {
+        warrior: { 
+            title: "⚔️ Путь Рубаки (Атака)", 
+            items: [
+                {id:'w_atk1', name:"Заточка лезвия", desc:"+3 Атака за уровень", max:5},
+                {id:'w_crit_ch', name:"Острый глаз", desc:"+4% Крит. шанс за уровень", max:5},
+                {id:'w_crit_dmg', name:"Тяжелые раны", desc:"+25% Крит. урон за уровень", max:4},
+                {id:'w_vamp', name:"Жажда крови", desc:"+2 HP при ударе за уровень", max:5},
+                {id:'w_pierce', name:"Пробитие брони", desc:"+5 Игнорирования защиты", max:5},
+                {id:'w_heavy', name:"Размашистый удар", desc:"+6 Атака за уровень", max:5},
+                {id:'w_combo', name:"Серия ударов", desc:"+3% Шанс двойной атаки", max:5},
+                {id:'w_counter', name:"Контрудар", desc:"+4% Шанс нанести урон при защите", max:5},
+                {id:'w_berserk', name:"Ярость берсерка", desc:"+15 Атака, если здоровье < 50%", max:1},
+                {id:'w_execute', name:"Казнь слабых", desc:"+20% урон по врагам с HP < 30%", max:1},
+                {id:'w_bleed', name:"Глубокий порез", desc:"+5 Чистый урон каждый ход", max:5},
+                {id:'w_fury', name:"Накопление гнева", desc:"+2% Атаки за каждый ход в бою", max:5},
+                {id:'w_zealot', name:"Фанатизм", desc:"+15% Атаки, -5% HP за уровень", max:3},
+                {id:'w_mastery', name:"Мастер клинка", desc:"+15% Общий урон оружия", max:1},
+                {id:'w_god_atk', name:"Облик Бога Войны", desc:"+40% К УРОНУ И КРИТАМ", max:1}
+            ] 
+        },
+        guardian: { 
+            title: "🛡️ Путь Оплота (Защита)", 
+            items: [
+                {id:'g_hp1', name:"Закалка тела", desc:"+25 Макс. HP за уровень", max:5},
+                {id:'g_block', name:"Крепкий щит", desc:"Блокирует 2 ед. урона за уровень", max:5},
+                {id:'g_regen', name:"Регенерация", desc:"Восстанавливает +3 HP за ход", max:5},
+                {id:'g_thorns', name:"Шипы на доспехах", desc:"Возвращает 3 урона врагу", max:5},
+                {id:'g_fortress', name:"Каменная кожа", desc:"+50 Макс. HP за уровень", max:5},
+                {id:'g_armored', name:"Тяжелые латы", desc:"Снижает весь урон на 4%", max:5},
+                {id:'g_deflect', name:"Отражение стрел", desc:"+5% Шанс избежать урона", max:5},
+                {id:'g_resilience', name:"Стойкость", desc:"Ослабляет криты врагов на 15%", max:4},
+                {id:'g_unyielding', name:"Непреклонность", desc:"+10 Блок при HP < 30%", max:1},
+                {id:'g_recovery', name:"Второе дыхание", desc:"Исцеляет 50 HP при победе над боссом", max:3},
+                {id:'g_barrier', name:"Магический барьер", desc:"Начинает бой со щитом на 40 HP", max:5},
+                {id:'g_willpower', name:"Воля к жизни", desc:"+1% Защиты за 100 ед. Макс. HP", max:5},
+                {id:'g_laststand', name:"Последний рубеж", desc:"Выдерживает смертельный удар раз в бой", max:1},
+                {id:'g_immortal', name:"Вековой Титан", desc:"+15% К общему показателю HP", max:1},
+                {id:'g_god_hp', name:"Абсолютное Бессмертие", desc:"+50% К МАКСИМАЛЬНОМУ HP", max:1}
+            ] 
+        },
+        wealth: { 
+            title: "🪙 Путь Наживы (Богатство)", 
+            items: [
+                {id:'m_gold1', name:"Золотая жила", desc:"+10% Золота с монстров", max:5},
+                {id:'m_xp1', name:"Быстрое обучение", desc:"+15% Опыта за уровень", max:5},
+                {id:'m_scavenger', name:"Поиск трофеев", desc:"+3% Шанс выбить вещь выше качеством", max:5},
+                {id:'m_discount', name:"Скидка гильдии", desc:"Цены в магазине снижены на 3%", max:5},
+                {id:'m_interest', name:"Банковский вклад", desc:"+2% золота от запаса после боя", max:5},
+                {id:'m_gambler', name:"Азартный игрок", desc:"+5% Шанс удвоить золото за победу", max:5},
+                {id:'m_investor', name:"Инвестор кузни", desc:"Заточка предметов дешевле на 5%", max:5},
+                {id:'m_lucky', name:"Удача искателя", desc:"+5% Опыта и Золота одновременно", max:5},
+                {id:'m_negotiator', name:"Дипломат", desc:"Предметы продаются на 10% дороже", max:3},
+                {id:'m_alchemy', name:"Философский камень", desc:"Превращает излишки XP в золото", max:1},
+                {id:'m_hoarder', name:"Коллекционер", desc:"+1% урона за каждые 10 предметов", max:5},
+                {id:'m_bounty', name:"Охота за головами", desc:"Боссы приносят в 2 раза больше золота", max:1},
+                {id:'m_insurance', name:"Страховка", desc:"Получаете 10 золота даже при поражении", max:3},
+                {id:'m_monopoly', name:"Монополист", desc:"Магазин обновляет ассортимент на 1 предмет больше", max:1},
+                {id:'m_god_gold', name:"Золотой Бог", desc:"+100% Золота и Бесплатная первая заточка", max:1}
+            ] 
+        }
+    };
+
+    window.onload = async function() {
+        await loadGame();
+        buildTalentTree();
+        updateTopBar();
+    };
+
+    function buildTalentTree() {
+        const container = document.getElementById('talent-tree-container');
+        container.innerHTML = '';
+        
+        for (let b in talentTreeData) {
+            let branch = talentTreeData[b];
+            let bEl = document.createElement('div'); 
+            bEl.className = 'talent-branch';
+            bEl.innerHTML = `<div class="branch-title">${branch.title}</div>`;
+            
+            branch.items.forEach((t, i) => {
+                if(state.talents[t.id] === undefined) state.talents[t.id] = 0;
+                
+                let card = document.createElement('div'); 
+                card.className = 'talent-card'; 
+                card.id = `t-${t.id}`;
+                
+                let currentLvl = state.talents[t.id];
+                let isLocked = i > 0 && state.talents[talentTreeData[b].items[i-1].id] <= 0;
+                let isMaxed = currentLvl >= t.max;
+                
+                if (isMaxed) card.classList.add('maxed');
+                if (isLocked) card.classList.add('locked');
+                
+                card.innerHTML = `
+                    <div class="talent-info">
+                        <div class="talent-name">
+                            ${t.name}
+                            <span class="t-level">${currentLvl}/${t.max}</span>
+                        </div>
+                        <div class="talent-desc">${t.desc}</div>
+                    </div>
+                    <button class="btn-talent ${isMaxed ? 'maxed-btn' : ''}" onclick="buyTalent('${b}', ${i}, '${t.id}', ${t.max})" ${isMaxed || isLocked ? 'disabled' : ''}>
+                        <span class="btn-text">${isMaxed ? '✦ МАКС' : isLocked ? '🔒' : '⬆ Изучить'}</span>
+                    </button>
+                `;
+                bEl.appendChild(card);
+            });
+            container.appendChild(bEl);
+        }
+        updateTalentButtons();
+    }
+
+    function updateTalentButtons() {
+        document.getElementById('talent-points-display').innerText = state.talentPoints;
+        
+        for (let b in talentTreeData) {
+            talentTreeData[b].items.forEach((t, i) => {
+                let card = document.getElementById(`t-${t.id}`); 
+                if(!card) return;
+                
+                let currentLvl = state.talents[t.id];
+                let isLocked = i > 0 && state.talents[talentTreeData[b].items[i-1].id] <= 0;
+                let isMaxed = currentLvl >= t.max;
+                
+                let levelSpan = card.querySelector('.t-level');
+                if (levelSpan) levelSpan.innerText = `${currentLvl}/${t.max}`;
+                
+                card.classList.remove('maxed', 'locked');
+                if (isMaxed) card.classList.add('maxed');
+                if (isLocked) card.classList.add('locked');
+                
+                let btn = card.querySelector('.btn-talent');
+                if (btn) {
+                    let textSpan = btn.querySelector('.btn-text');
+                    if (isMaxed) {
+                        btn.classList.add('maxed-btn');
+                        btn.disabled = true;
+                        textSpan.innerText = '✦ МАКС';
+                    } else if (isLocked) {
+                        btn.classList.remove('maxed-btn');
+                        btn.disabled = true;
+                        textSpan.innerText = '🔒';
+                    } else {
+                        btn.classList.remove('maxed-btn');
+                        btn.disabled = (state.talentPoints <= 0);
+                        textSpan.innerText = '⬆ Изучить';
+                    }
+                }
+            });
+        }
+    }
+
+    function buyTalent(b, i, id, max) {
+        if (state.talentPoints > 0 && state.talents[id] < max) {
+            let talentName = talentTreeData[b].items[i].name;
+            let newLevel = state.talents[id] + 1;
+            state.talentPoints--;
+            state.talents[id] = newLevel;
+            updateStats();
+            updateTopBar();
+            updateTalentButtons();
+            
+            if (newLevel === max) {
+                showNotification(
+                    '⭐ Талант изучен!',
+                    `${talentName} достиг максимального уровня ${max}!`,
+                    'success',
+                    3000
+                );
+            } else {
+                showNotification(
+                    '⬆ Талант улучшен',
+                    `${talentName} теперь ${newLevel}/${max}`,
+                    'info',
+                    2000
+                );
+            }
+        } else if (state.talentPoints <= 0) {
+            showNotification(
+                '⚠️ Нет очков талантов',
+                'Получите новый уровень, чтобы изучить талант',
+                'warning',
+                2500
+            );
+        }
+    }
+</script>
+</body>
+</html>

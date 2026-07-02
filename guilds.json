@@ -1,0 +1,17 @@
+{
+  "guild_1782824151357_mzdxvi": {
+    "id": "guild_1782824151357_mzdxvi",
+    "name": "CREATORS",
+    "emoji": "👑",
+    "owner": "user_test1",
+    "members": [
+      "user_test1"
+    ],
+    "createdAt": "2026-06-30T12:55:51.371Z",
+    "level": 1,
+    "xp": 0,
+    "gold": 0,
+    "tags": {},
+    "chat": []
+  }
+}

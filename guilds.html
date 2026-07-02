@@ -1,0 +1,3276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEO-RPG: Гильдии</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ==============================================================
+           ГИЛЬДИИ — НЕОНОВО-ЗОЛОТОЙ ДИЗАЙН
+           ============================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0618;
+            --bg-secondary: #120c24;
+            --text-primary: #f0ecff;
+            --text-muted: #6a6499;
+            --accent-neon: #7b61ff;
+            --accent-gold: #ffd700;
+            --accent-pink: #ff2d78;
+            --accent-cyan: #00f0ff;
+            --glass-border: rgba(255,255,255,0.04);
+            --radius-main: 20px;
+            --radius-sub: 14px;
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(ellipse at 20% 50%, rgba(123,97,255,0.03) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(255,215,0,0.02) 0%, transparent 50%);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { 
+            background: linear-gradient(180deg, var(--accent-neon), var(--accent-gold));
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(123,97,255,0.2);
+        }
+
+        #game-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px 20px 40px;
+            position: relative;
+        }
+
+        /* ===== НАВИГАЦИЯ ===== */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 60px;
+            border: 1px solid rgba(255,255,255,0.04);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+
+        .tab-btn {
+            padding: 12px 28px;
+            border-radius: 50px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(123,97,255,0.05), rgba(255,215,0,0.02));
+            opacity: 0;
+            transition: opacity 0.4s;
+            border-radius: 50px;
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+            transform: translateY(-2px);
+        }
+        .tab-btn:hover::before { opacity: 1; }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(123,97,255,0.12), rgba(255,215,0,0.06));
+            border-color: rgba(255,215,0,0.2);
+            color: var(--accent-gold);
+            box-shadow: 0 0 60px rgba(255,215,0,0.04), inset 0 0 30px rgba(255,215,0,0.02);
+        }
+
+        .tab-btn.active[style*="color: var(--accent-gold);"] {
+            background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,215,0,0.02));
+            border-color: rgba(255,215,0,0.25);
+            box-shadow: 0 0 80px rgba(255,215,0,0.06);
+        }
+
+        /* ===== ТОП-БАР ===== */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 28px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.005));
+            border-radius: var(--radius-main);
+            border: 1px solid rgba(255,215,0,0.06);
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .top-bar::before {
+            content: '';
+            position: absolute;
+            inset: -50%;
+            background: radial-gradient(circle at 30% 50%, rgba(255,215,0,0.02), transparent 50%);
+            animation: rotateGlow 30s linear infinite;
+            pointer-events: none;
+        }
+
+        .top-bar > div:first-child {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+            z-index: 1;
+            flex-wrap: wrap;
+        }
+
+        .top-bar > div:first-child > span {
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+
+        .top-bar > div:first-child > span #hero-level {
+            color: var(--accent-gold);
+            font-weight: 900;
+            font-size: 1.2rem;
+        }
+
+        .xp-container {
+            width: 180px;
+            height: 6px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .xp-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-neon), var(--accent-gold), var(--accent-pink));
+            border-radius: 10px;
+            transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 0 30px rgba(123,97,255,0.2);
+        }
+
+        .currency-display {
+            padding: 8px 20px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.04);
+            font-weight: 700;
+            font-size: 0.95rem;
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+            position: relative;
+            z-index: 1;
+        }
+
+        .currency-display:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255,215,0,0.1);
+        }
+        .currency-display.coin {
+            background: rgba(255,215,0,0.04);
+            border-color: rgba(255,215,0,0.08);
+            color: var(--accent-gold);
+        }
+        .currency-display.soul {
+            background: rgba(123,97,255,0.04);
+            border-color: rgba(123,97,255,0.08);
+            color: var(--accent-neon);
+        }
+        .currency-display.crystal {
+            border-color: rgba(123,97,255,0.08);
+            color: var(--accent-neon);
+        }
+        .currency-display.prestige {
+            border-color: rgba(255,45,120,0.08);
+            color: var(--accent-pink);
+        }
+
+        /* ===== АНИМАЦИИ ===== */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes goldPulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(255,215,0,0.03); }
+            50% { box-shadow: 0 0 80px rgba(255,215,0,0.08); }
+        }
+        @keyframes goldBorderGlow {
+            0%, 100% { border-color: rgba(255,215,0,0.1); }
+            50% { border-color: rgba(255,215,0,0.3); }
+        }
+        @keyframes rotateGlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes floatGold {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-8px) scale(1.02); }
+        }
+        @keyframes textShimmer {
+            0% { background-position: -300% center; }
+            100% { background-position: 300% center; }
+        }
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes particleFloat {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+        }
+        @keyframes borderDance {
+            0%, 100% { border-color: rgba(255,215,0,0.1); }
+            25% { border-color: rgba(123,97,255,0.2); }
+            50% { border-color: rgba(255,45,120,0.2); }
+            75% { border-color: rgba(0,240,255,0.2); }
+        }
+        @keyframes fadeInCard {
+            from { opacity: 0; transform: scale(0.95) translateY(15px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .guilds-page {
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* ===== ШАПКА ГИЛЬДИЙ ===== */
+        .guild-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 24px 34px;
+            background: linear-gradient(135deg, rgba(255,215,0,0.04), rgba(123,97,255,0.02), rgba(255,215,0,0.02));
+            border: 2px solid rgba(255,215,0,0.08);
+            border-radius: var(--radius-main);
+            position: relative;
+            overflow: hidden;
+            animation: goldBorderGlow 3s ease-in-out infinite, goldPulse 4s ease-in-out infinite;
+        }
+
+        .guild-header::before {
+            content: '';
+            position: absolute;
+            inset: -50%;
+            background: radial-gradient(circle at 30% 50%, rgba(255,215,0,0.03), transparent 60%);
+            animation: rotateGlow 20s linear infinite;
+            pointer-events: none;
+        }
+
+        .guild-header::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: var(--radius-main);
+            padding: 2px;
+            background: linear-gradient(135deg, rgba(255,215,0,0.2), rgba(123,97,255,0.1), rgba(255,215,0,0.2));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .guild-header .title-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+            flex-wrap: wrap;
+        }
+
+        .guild-header .title-section h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffd700, #f0a500, #ffd700, #f0a500);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textShimmer 3s linear infinite;
+            letter-spacing: 3px;
+            filter: drop-shadow(0 0 40px rgba(255,215,0,0.1));
+            text-transform: uppercase;
+        }
+
+        .guild-header .title-section .guild-count {
+            font-size: 0.9rem;
+            color: var(--accent-gold);
+            background: rgba(255,215,0,0.06);
+            padding: 6px 20px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,215,0,0.1);
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-create-guild {
+            padding: 14px 40px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(135deg, #ffd700, #f0a500, #ffd700);
+            background-size: 200% auto;
+            color: #0a0618;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 0 60px rgba(255,215,0,0.05);
+            animation: gradientMove 3s ease infinite;
+        }
+
+        .btn-create-guild:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 16px 60px rgba(255,215,0,0.25), 0 0 100px rgba(255,215,0,0.08);
+        }
+        .btn-create-guild:active {
+            transform: translateY(0px) scale(0.97);
+        }
+
+        /* ===== МОЯ ГИЛЬДИЯ ===== */
+        .my-guild-card {
+            background: linear-gradient(135deg, rgba(255,215,0,0.03), rgba(123,97,255,0.02), rgba(255,215,0,0.02));
+            border: 2px solid rgba(255,215,0,0.1);
+            border-radius: var(--radius-main);
+            padding: 28px 36px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            animation: goldPulse 3s ease-in-out infinite, borderDance 6s ease-in-out infinite;
+        }
+
+        .my-guild-card::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: var(--radius-main);
+            padding: 2px;
+            background: linear-gradient(135deg, rgba(255,215,0,0.3), rgba(123,97,255,0.2), rgba(255,45,120,0.2), rgba(255,215,0,0.3));
+            background-size: 300% 300%;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            animation: gradientMove 4s ease infinite;
+        }
+
+        .my-guild-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 50% 50%, rgba(255,215,0,0.02), transparent 50%);
+            animation: rotateGlow 20s linear infinite;
+            pointer-events: none;
+        }
+
+        .my-guild-card:hover {
+            border-color: rgba(255,215,0,0.25);
+            box-shadow: 0 20px 80px rgba(0,0,0,0.4), 0 0 120px rgba(255,215,0,0.04);
+            transform: translateY(-4px);
+        }
+
+        .my-guild-card .guild-info {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            position: relative;
+            z-index: 1;
+            flex-wrap: wrap;
+        }
+
+        .my-guild-card .guild-avatar {
+            font-size: 4.5rem;
+            line-height: 1;
+            filter: drop-shadow(0 0 60px rgba(255,215,0,0.1));
+            animation: floatGold 3s ease-in-out infinite;
+            transition: var(--transition);
+        }
+        .my-guild-card .guild-avatar:hover {
+            transform: scale(1.1) rotate(-10deg);
+        }
+
+        .my-guild-card .guild-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.7rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #ffd700, #fff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 40px rgba(255,215,0,0.08));
+            animation: textShimmer 4s linear infinite;
+        }
+
+        .my-guild-card .guild-details {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .my-guild-card .guild-details span {
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+        .my-guild-card .guild-details .sep {
+            color: rgba(255,215,0,0.15);
+        }
+
+        .my-guild-card .guild-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-leave {
+            padding: 10px 28px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,59,92,0.15);
+            background: rgba(255,59,92,0.04);
+            color: #ff4d6d;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-leave:hover {
+            background: rgba(255,59,92,0.1);
+            border-color: #ff4d6d;
+            transform: translateY(-3px);
+            box-shadow: 0 0 50px rgba(255,59,92,0.05);
+        }
+
+        .btn-invite {
+            padding: 10px 28px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,215,0,0.15);
+            background: rgba(255,215,0,0.04);
+            color: var(--accent-gold);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-invite:hover {
+            background: rgba(255,215,0,0.1);
+            border-color: rgba(255,215,0,0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 0 50px rgba(255,215,0,0.05);
+        }
+
+        /* ===== ВКЛАДКИ ===== */
+        .guild-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 26px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid rgba(255,215,0,0.04);
+            padding-bottom: 16px;
+            position: relative;
+        }
+
+        .guild-tabs::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255,215,0,0.05), rgba(123,97,255,0.05), transparent);
+        }
+
+        .guild-tab {
+            padding: 12px 32px;
+            border-radius: 50px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        .guild-tab:hover {
+            background: rgba(255,255,255,0.02);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .guild-tab.active {
+            background: linear-gradient(135deg, rgba(255,215,0,0.06), rgba(123,97,255,0.03));
+            border-color: rgba(255,215,0,0.15);
+            color: var(--accent-gold);
+            box-shadow: 0 0 60px rgba(255,215,0,0.03), inset 0 0 30px rgba(255,215,0,0.02);
+        }
+
+        .guild-tab .tab-icon {
+            margin-right: 10px;
+        }
+
+        .guild-tab .tab-badge {
+            background: rgba(255,215,0,0.08);
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            margin-left: 8px;
+            border: 1px solid rgba(255,215,0,0.06);
+            color: var(--accent-gold);
+        }
+
+        /* ===== ПАНЕЛИ ===== */
+        .guild-panel {
+            display: none;
+            animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .guild-panel.active {
+            display: block;
+        }
+
+        /* ===== УЧАСТНИКИ ===== */
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 16px;
+        }
+
+        .member-card {
+            background: rgba(255,255,255,0.015);
+            border: 1px solid rgba(255,255,255,0.03);
+            border-radius: var(--radius-sub);
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .member-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,215,0,0.02), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .member-card:hover {
+            border-color: rgba(255,215,0,0.08);
+            background: rgba(255,215,0,0.02);
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 60px rgba(255,215,0,0.02);
+        }
+        .member-card:hover::before { opacity: 1; }
+
+        .member-card .member-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .member-card .member-name {
+            font-weight: 700;
+            color: #fff;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            word-break: break-all;
+        }
+
+        .member-card .member-tag {
+            font-size: 0.7rem;
+            color: var(--accent-gold);
+            background: rgba(255,215,0,0.05);
+            padding: 2px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,215,0,0.06);
+            display: inline-block;
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        .member-card .member-rank {
+            font-size: 0.7rem;
+            color: var(--accent-neon);
+            background: rgba(123,97,255,0.04);
+            padding: 2px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(123,97,255,0.04);
+            display: inline-block;
+        }
+
+        .member-card .member-role {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .member-card .member-role.owner {
+            color: var(--accent-gold);
+            font-weight: 700;
+            text-shadow: 0 0 30px rgba(255,215,0,0.1);
+        }
+
+        .member-card .member-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+            flex-shrink: 0;
+        }
+
+        .btn-action-sm {
+            padding: 6px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.04);
+            background: rgba(255,255,255,0.02);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.7rem;
+            font-weight: 600;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-action-sm:hover {
+            background: rgba(255,255,255,0.04);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+        .btn-action-sm.gold {
+            border-color: rgba(255,215,0,0.1);
+            color: var(--accent-gold);
+        }
+        .btn-action-sm.gold:hover {
+            background: rgba(255,215,0,0.06);
+            border-color: rgba(255,215,0,0.2);
+            box-shadow: 0 0 40px rgba(255,215,0,0.04);
+        }
+        .btn-action-sm.danger {
+            border-color: rgba(255,59,92,0.1);
+            color: #ff4d6d;
+        }
+        .btn-action-sm.danger:hover {
+            background: rgba(255,59,92,0.06);
+            border-color: #ff4d6d;
+            box-shadow: 0 0 40px rgba(255,59,92,0.04);
+        }
+        .btn-action-sm.cyan {
+            border-color: rgba(0,240,255,0.1);
+            color: var(--accent-cyan);
+        }
+        .btn-action-sm.cyan:hover {
+            background: rgba(0,240,255,0.06);
+            border-color: rgba(0,240,255,0.2);
+            box-shadow: 0 0 40px rgba(0,240,255,0.04);
+        }
+        .btn-action-sm:disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* ===== ЧАТ ===== */
+        .chat-container {
+            background: rgba(0,0,0,0.4);
+            border-radius: var(--radius-sub);
+            border: 1px solid rgba(255,215,0,0.04);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+            box-shadow: inset 0 0 80px rgba(0,0,0,0.3), 0 0 60px rgba(255,215,0,0.01);
+            backdrop-filter: blur(20px);
+            position: relative;
+        }
+
+        .chat-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 0%, rgba(123,97,255,0.02), transparent 60%);
+            pointer-events: none;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px 26px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            scroll-behavior: smooth;
+            position: relative;
+            z-index: 1;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(255,215,0,0.15), rgba(123,97,255,0.15));
+            border-radius: 10px;
+        }
+
+        .chat-message {
+            padding: 14px 22px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.015);
+            border: 1px solid rgba(255,255,255,0.03);
+            max-width: 85%;
+            word-wrap: break-word;
+            animation: slideUp 0.25s ease forwards;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-message:hover {
+            border-color: rgba(255,215,0,0.05);
+        }
+
+        .chat-message.owner {
+            background: linear-gradient(135deg, rgba(255,215,0,0.05), rgba(123,97,255,0.02));
+            border: 1px solid rgba(255,215,0,0.1);
+            box-shadow: 0 0 60px rgba(255,215,0,0.02), inset 0 0 60px rgba(255,215,0,0.01);
+            max-width: 92%;
+            align-self: flex-start;
+        }
+
+        .chat-message .msg-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.75rem;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .chat-message .msg-username {
+            font-weight: 700;
+            color: var(--accent-neon);
+            font-size: 0.85rem;
+        }
+
+        .chat-message.owner .msg-username {
+            color: var(--accent-gold);
+            text-shadow: 0 0 40px rgba(255,215,0,0.1);
+        }
+
+        .chat-message .msg-tag {
+            font-size: 0.65rem;
+            color: var(--accent-gold);
+            background: rgba(255,215,0,0.04);
+            padding: 2px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,215,0,0.04);
+            font-weight: 500;
+        }
+
+        .chat-message .msg-rank {
+            font-size: 0.65rem;
+            color: var(--accent-neon);
+            background: rgba(123,97,255,0.04);
+            padding: 2px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(123,97,255,0.04);
+        }
+
+        .chat-message .msg-time {
+            color: var(--text-muted);
+            font-size: 0.6rem;
+            margin-left: auto;
+            opacity: 0.5;
+        }
+
+        .chat-message .msg-text {
+            font-size: 0.95rem;
+            color: #e8e4ff;
+            line-height: 1.6;
+            word-break: break-word;
+            margin-top: 4px;
+        }
+
+        .chat-message.owner .msg-text {
+            color: #fff;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 14px;
+            padding: 16px 24px;
+            border-top: 1px solid rgba(255,215,0,0.03);
+            background: rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 14px 24px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,215,0,0.04);
+            background: rgba(255,255,255,0.02);
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .chat-input-area input:focus {
+            border-color: rgba(255,215,0,0.1);
+            box-shadow: 0 0 60px rgba(255,215,0,0.02);
+            background: rgba(255,255,255,0.03);
+        }
+        .chat-input-area input::placeholder {
+            color: #3a3560;
+        }
+
+        .chat-input-area .btn-send {
+            padding: 14px 36px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(135deg, #ffd700, #f0a500);
+            color: #0a0618;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            box-shadow: 0 0 40px rgba(255,215,0,0.03);
+        }
+
+        .chat-input-area .btn-send:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 80px rgba(255,215,0,0.1);
+        }
+        .chat-input-area .btn-send:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* ===== СТАТИСТИКА ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-item {
+            background: rgba(255,215,0,0.01);
+            border: 1px solid rgba(255,215,0,0.03);
+            border-radius: var(--radius-sub);
+            padding: 22px 18px;
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,215,0,0.02), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .stat-item:hover {
+            border-color: rgba(255,215,0,0.06);
+            background: rgba(255,215,0,0.02);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+        }
+        .stat-item:hover::before { opacity: 1; }
+
+        .stat-item .stat-value {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffd700, #f0a500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: block;
+            filter: drop-shadow(0 0 40px rgba(255,215,0,0.05));
+            position: relative;
+            z-index: 1;
+            word-break: break-all;
+        }
+
+        .stat-item .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 6px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== ТЕГИ ===== */
+        .tag-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            flex: 1;
+            justify-content: flex-end;
+        }
+
+        .tag-control input {
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,215,0,0.04);
+            background: rgba(255,255,255,0.02);
+            color: #fff;
+            font-size: 0.85rem;
+            outline: none;
+            width: 140px;
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+        }
+
+        .tag-control input:focus {
+            border-color: rgba(255,215,0,0.08);
+            box-shadow: 0 0 40px rgba(255,215,0,0.02);
+        }
+        .tag-control input::placeholder {
+            color: #3a3560;
+        }
+
+        .tag-control .btn-apply {
+            padding: 8px 20px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #ffd700, #f0a500);
+            color: #0a0618;
+            font-weight: 700;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+        }
+
+        .tag-control .btn-apply:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(255,215,0,0.06);
+        }
+
+        /* ===== РАНГИ ===== */
+        .rank-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .rank-control select {
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.03);
+            background: rgba(255,255,255,0.02);
+            color: #fff;
+            font-size: 0.8rem;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .rank-control select:focus {
+            border-color: rgba(123,97,255,0.2);
+        }
+
+        .rank-control .btn-rank {
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent-neon), #5a3fd6);
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .rank-control .btn-rank:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(123,97,255,0.2);
+        }
+
+        /* ===== КАЗНА ===== */
+        .treasury-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .treasury-item {
+            background: rgba(255,215,0,0.01);
+            border: 1px solid rgba(255,215,0,0.03);
+            border-radius: var(--radius-sub);
+            padding: 20px 16px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .treasury-item:hover {
+            border-color: rgba(255,215,0,0.06);
+            background: rgba(255,215,0,0.02);
+            transform: translateY(-3px);
+        }
+
+        .treasury-item .treasury-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            display: block;
+        }
+
+        .treasury-item .treasury-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .donate-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-donate {
+            padding: 12px 28px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,215,0,0.1);
+            background: rgba(255,215,0,0.03);
+            color: var(--accent-gold);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-donate:hover {
+            background: rgba(255,215,0,0.08);
+            border-color: rgba(255,215,0,0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 0 40px rgba(255,215,0,0.04);
+        }
+
+        .btn-donate.all {
+            border-color: rgba(123,97,255,0.1);
+            color: var(--accent-neon);
+        }
+        .btn-donate.all:hover {
+            background: rgba(123,97,255,0.08);
+            border-color: rgba(123,97,255,0.2);
+        }
+
+        /* ===== СПИСОК ГИЛЬДИЙ ===== */
+        .guilds-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .guild-card {
+            background: rgba(255,255,255,0.01);
+            border: 1px solid rgba(255,255,255,0.03);
+            border-radius: var(--radius-sub);
+            padding: 26px 30px;
+            transition: var(--transition);
+            animation: fadeInCard 0.5s ease forwards;
+            opacity: 0;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .guild-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,215,0,0.02), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .guild-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255,215,0,0.01);
+            border-color: rgba(255,215,0,0.06);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 80px rgba(255,215,0,0.02);
+        }
+        .guild-card:hover::before { opacity: 1; }
+
+        .guild-card .guild-top {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .guild-card .guild-emoji {
+            font-size: 3.5rem;
+            filter: drop-shadow(0 0 40px rgba(255,215,0,0.05));
+            transition: var(--transition);
+        }
+
+        .guild-card:hover .guild-emoji {
+            transform: scale(1.1) rotate(-5deg);
+        }
+
+        .guild-card .guild-name-text {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #fff;
+        }
+
+        .guild-card .guild-owner {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .guild-card .guild-owner span {
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
+        .guild-card .guild-members {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .guild-card .guild-members span {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .guild-card .btn-join {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,215,0,0.04);
+            background: linear-gradient(135deg, rgba(255,215,0,0.02), rgba(255,215,0,0.005));
+            color: var(--accent-gold);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            text-transform: uppercase;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .guild-card .btn-join:hover:not(:disabled) {
+            background: linear-gradient(135deg, #ffd700, #f0a500);
+            color: #0a0618;
+            border-color: #ffd700;
+            box-shadow: 0 0 60px rgba(255,215,0,0.08);
+            transform: translateY(-2px);
+        }
+
+        .guild-card .btn-join:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+        }
+
+        .guild-card.empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-muted);
+            border: 1px dashed rgba(255,255,255,0.03);
+        }
+
+        .guild-card.empty-state .empty-icon {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 20px;
+            opacity: 0.2;
+        }
+
+        .guild-card .guild-level-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 4px 14px;
+            border-radius: 20px;
+            background: rgba(255,215,0,0.06);
+            border: 1px solid rgba(255,215,0,0.08);
+            font-size: 0.7rem;
+            color: var(--accent-gold);
+            font-weight: 700;
+        }
+
+        .my-guild-card .guild-level-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            padding: 6px 18px;
+            border-radius: 30px;
+            background: rgba(255,215,0,0.08);
+            border: 1px solid rgba(255,215,0,0.12);
+            font-size: 0.8rem;
+            color: var(--accent-gold);
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+        }
+
+        /* ===== МОДАЛКИ ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(40px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeInOverlay 0.5s ease forwards;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeInOverlay {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: rgba(10,6,24,0.95);
+            border: 2px solid rgba(255,215,0,0.06);
+            border-radius: 28px;
+            padding: 44px 52px;
+            max-width: 520px;
+            width: 92%;
+            position: relative;
+            box-shadow: 0 60px 120px rgba(0,0,0,0.6), 0 0 120px rgba(255,215,0,0.02);
+            animation: modalSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+
+        @keyframes modalSlideUp {
+            from { opacity: 0; transform: translateY(40px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal .modal-close {
+            position: absolute;
+            top: 18px;
+            right: 24px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.6rem;
+            cursor: pointer;
+            transition: color 0.2s;
+            font-weight: 300;
+        }
+
+        .modal .modal-close:hover {
+            color: #fff;
+        }
+
+        .modal .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffd700, #f0a500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+
+        .modal .modal-subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+
+        .modal .form-group {
+            margin-bottom: 20px;
+        }
+
+        .modal .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .modal .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.03);
+            background: rgba(255,255,255,0.02);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+        }
+
+        .modal .form-group input:focus {
+            border-color: rgba(255,215,0,0.06);
+            box-shadow: 0 0 60px rgba(255,215,0,0.02);
+        }
+
+        .modal .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .modal .emoji-option {
+            font-size: 2rem;
+            padding: 8px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            background: rgba(255,255,255,0.01);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .modal .emoji-option:hover {
+            background: rgba(255,215,0,0.02);
+            border-color: rgba(255,215,0,0.04);
+            transform: scale(1.08);
+        }
+
+        .modal .emoji-option.selected {
+            border-color: #ffd700;
+            background: rgba(255,215,0,0.04);
+            box-shadow: 0 0 60px rgba(255,215,0,0.04);
+        }
+
+        .modal .btn-submit {
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            border: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #ffd700, #f0a500);
+            color: #0a0618;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 8px;
+            letter-spacing: 1.5px;
+        }
+
+        .modal .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 60px rgba(255,215,0,0.15);
+        }
+
+        .modal .cost-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            background: rgba(255,215,0,0.02);
+            border-radius: 12px;
+            border: 1px solid rgba(255,215,0,0.03);
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .modal .cost-info .cost-amount {
+            color: #ffd700;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .modal .error-msg {
+            color: #ff4d6d;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            display: none;
+        }
+        .modal .error-msg.show {
+            display: block;
+        }
+
+        /* ===== ПАРТИКЛЫ ===== */
+        .particle-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle-bg span {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255,215,0,0.05);
+            border-radius: 50%;
+            animation: particleFloat 15s linear infinite;
+        }
+
+        .particle-bg span:nth-child(1) { left: 10%; animation-delay: 0s; width: 6px; height: 6px; }
+        .particle-bg span:nth-child(2) { left: 20%; animation-delay: 2s; width: 3px; height: 3px; }
+        .particle-bg span:nth-child(3) { left: 35%; animation-delay: 4s; width: 5px; height: 5px; }
+        .particle-bg span:nth-child(4) { left: 50%; animation-delay: 1s; width: 4px; height: 4px; }
+        .particle-bg span:nth-child(5) { left: 65%; animation-delay: 3s; width: 7px; height: 7px; }
+        .particle-bg span:nth-child(6) { left: 80%; animation-delay: 5s; width: 3px; height: 3px; }
+        .particle-bg span:nth-child(7) { left: 90%; animation-delay: 2.5s; width: 5px; height: 5px; }
+        .particle-bg span:nth-child(8) { left: 45%; animation-delay: 6s; width: 6px; height: 6px; }
+        .particle-bg span:nth-child(9) { left: 75%; animation-delay: 1.5s; width: 4px; height: 4px; }
+        .particle-bg span:nth-child(10) { left: 15%; animation-delay: 4.5s; width: 8px; height: 8px; }
+        .particle-bg span:nth-child(11) { left: 55%; animation-delay: 3.5s; width: 3px; height: 3px; }
+        .particle-bg span:nth-child(12) { left: 85%; animation-delay: 5.5s; width: 5px; height: 5px; }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 1200px) {
+            #game-container { padding: 12px 16px 30px; }
+            .guild-header { padding: 20px 26px; }
+            .my-guild-card { padding: 22px 28px; }
+        }
+
+        @media (max-width: 992px) {
+            .guild-header .title-section h2 { font-size: 1.4rem; }
+            .members-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+            .guilds-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+        }
+
+        @media (max-width: 768px) {
+            .tabs { 
+                padding: 6px 10px;
+                gap: 4px;
+                border-radius: 30px;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                -webkit-overflow-scrolling: touch;
+            }
+            .tab-btn { 
+                padding: 8px 16px; 
+                font-size: 0.7rem;
+                white-space: nowrap;
+            }
+            .top-bar { 
+                flex-direction: column;
+                align-items: stretch;
+                padding: 14px 20px;
+            }
+            .top-bar > div:first-child { flex-wrap: wrap; }
+            .xp-container { width: 100%; }
+            .guild-header {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 18px 22px;
+            }
+            .btn-create-guild { width: 100%; text-align: center; }
+            .my-guild-card {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px;
+            }
+            .my-guild-card .guild-info {
+                flex-direction: column;
+                align-items: center;
+            }
+            .my-guild-card .guild-actions {
+                justify-content: center;
+                width: 100%;
+            }
+            .my-guild-card .guild-details { justify-content: center; }
+            .guilds-grid { grid-template-columns: 1fr; }
+            .members-grid { grid-template-columns: 1fr 1fr; }
+            .modal .emoji-grid { grid-template-columns: repeat(4, 1fr); }
+            .modal { padding: 30px 24px; }
+            .chat-container { height: 380px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .guild-tabs { gap: 6px; }
+            .guild-tab { padding: 8px 16px; font-size: 0.75rem; }
+            .treasury-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 480px) {
+            .members-grid { grid-template-columns: 1fr; }
+            .modal { padding: 20px 16px; }
+            .modal .emoji-grid { grid-template-columns: repeat(3, 1fr); }
+            .modal .modal-title { font-size: 1.2rem; }
+            .chat-container { height: 300px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .treasury-grid { grid-template-columns: 1fr; }
+            .guild-tab { padding: 6px 12px; font-size: 0.65rem; }
+            .guild-tab .tab-icon { margin-right: 4px; }
+            .tag-control input { width: 100px; font-size: 0.7rem; }
+            .my-guild-card .guild-avatar { font-size: 3.2rem; }
+            .my-guild-card .guild-name { font-size: 1.2rem; }
+            .guild-header .title-section h2 { font-size: 1.1rem; }
+            .guild-card { padding: 18px 20px; }
+            .chat-input-area { flex-direction: column; gap: 10px; }
+            .chat-input-area input { width: 100%; }
+            .chat-input-area .btn-send { width: 100%; }
+            .member-card { flex-direction: column; align-items: stretch; gap: 10px; }
+            .member-card .member-actions { justify-content: center; }
+            .tag-control { justify-content: center; }
+            .tag-control input { width: 120px; }
+            .donate-buttons { flex-direction: column; }
+            .btn-donate { width: 100%; text-align: center; }
+        }
+
+        .guild-search {
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.03);
+            background: rgba(255,255,255,0.02);
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+            width: 220px;
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+        }
+
+        .guild-search:focus {
+            border-color: rgba(255,215,0,0.06);
+            box-shadow: 0 0 40px rgba(255,215,0,0.02);
+        }
+        .guild-search::placeholder {
+            color: #3a3560;
+        }
+
+        .btn-refresh {
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(123,97,255,0.1);
+            background: rgba(123,97,255,0.03);
+            color: var(--accent-neon);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-refresh:hover {
+            background: rgba(123,97,255,0.06);
+            border-color: rgba(123,97,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .guild-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .guild-list-header .title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .guild-list-header .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ДЕКОРАТИВНЫЕ ПАРТИКЛЫ ===== -->
+    <div class="particle-bg">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span>
+    </div>
+
+    <!-- ===== ОСНОВНОЙ КОНТЕЙНЕР ===== -->
+    <div id="game-container">
+
+        <!-- ===== НАВИГАЦИЯ ===== -->
+        <div class="tabs">
+            <button class="tab-btn" onclick="navigateTo('game.html')">⚔️ Приключение</button>
+            <button class="tab-btn" onclick="navigateTo('talents.html')">🌟 Таланты</button>
+            <button class="tab-btn" onclick="navigateTo('inventory.html')">🎒 Инвентарь</button>
+            <button class="tab-btn" onclick="navigateTo('shop.html')">🏪 Магазин</button>
+            <button class="tab-btn active" onclick="navigateTo('guilds.html')" style="color: var(--accent-gold);">✨ Гильдии</button>
+            <button class="tab-btn" onclick="navigateTo('prestige.html')">🔄 Перерождение</button>
+			<button class="tab-btn" onclick="navigateTo('donate.html')">💎 Донат</button>
+        </div>
+
+        <!-- ===== ТОП-БАР ===== -->
+        <div class="top-bar">
+            <div>
+                <span>🎯 Уровень: <span id="hero-level">1</span></span>
+                <div class="xp-container">
+                    <div class="xp-bar" id="hero-xp-bar" style="width: 0%;"></div>
+                </div>
+                <span style="font-size:0.75rem;color:var(--text-muted);">
+                    <span id="hero-xp-text">0</span> / <span id="hero-xp-max">100</span> XP
+                </span>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:1;">
+                <div class="currency-display coin">🪙 <span id="gold-display">50</span></div>
+                <div class="currency-display soul">✨ <span id="souls-display">0</span></div>
+            </div>
+        </div>
+
+        <!-- ===== СТРАНИЦА ГИЛЬДИЙ ===== -->
+        <div class="guilds-page">
+
+            <!-- ===== ШАПКА ===== -->
+            <div class="guild-header">
+                <div class="title-section">
+                    <h2>✨ Гильдии</h2>
+                    <span class="guild-count" id="guildCount">
+                        <span id="guildCountNumber">0</span>
+                    </span>
+                    <span class="guild-count" style="background:rgba(123,97,255,0.04);border-color:rgba(123,97,255,0.06);color:var(--accent-neon);">
+                        👥 <span id="totalMembersCount">0</span>
+                    </span>
+                </div>
+                <button class="btn-create-guild" onclick="openCreateGuildModal()">
+                    ➕ Создать гильдию
+                </button>
+            </div>
+
+            <!-- ===== МОЯ ГИЛЬДИЯ ===== -->
+            <div id="myGuildContainer" style="display:none;">
+
+                <div class="my-guild-card" id="myGuildCard">
+                    <div class="guild-info">
+                        <div class="guild-avatar" id="myGuildEmoji">⚔️</div>
+                        <div>
+                            <div class="guild-name" id="myGuildName">Гильдия</div>
+                            <div class="guild-details">
+                                <span>👑 Владелец: <span id="myGuildOwner">—</span></span>
+                                <span class="sep">•</span>
+                                <span>👥 Участников: <span id="myGuildMemberCount">0</span></span>
+                                <span class="sep">•</span>
+                                <span>📅 Создана: <span id="myGuildCreated">—</span></span>
+                                <span class="sep">•</span>
+                                <span>📈 Уровень: <span id="myGuildLevel">1</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="guild-actions">
+                        <button class="btn-leave" onclick="leaveGuild()">🚪 Покинуть</button>
+                        <button class="btn-invite" onclick="copyGuildInvite()">📋 Пригласить</button>
+                    </div>
+                    <div class="guild-level-badge" id="myGuildLevelBadge">⭐ Ур. 1</div>
+                </div>
+
+                <!-- ===== ВКЛАДКИ ===== -->
+                <div class="guild-tabs">
+                    <button class="guild-tab active" data-tab="members">
+                        <span class="tab-icon">👥</span> Участники
+                        <span class="tab-badge" id="membersBadge">0</span>
+                    </button>
+                    <button class="guild-tab" data-tab="chat">
+                        <span class="tab-icon">💬</span> Чат
+                        <span class="tab-badge" id="chatBadge" style="display:none;">new</span>
+                    </button>
+                    <button class="guild-tab" data-tab="stats">
+                        <span class="tab-icon">📊</span> Статистика
+                    </button>
+                    <button class="guild-tab" data-tab="tags" id="tagsTab" style="display:none;">
+                        <span class="tab-icon">🏷️</span> Теги
+                    </button>
+                    <button class="guild-tab" data-tab="ranks" id="ranksTab" style="display:none;">
+                        <span class="tab-icon">🎖️</span> Ранги
+                    </button>
+                    <button class="guild-tab" data-tab="treasury" id="treasuryTab" style="display:none;">
+                        <span class="tab-icon">💰</span> Казна
+                    </button>
+                </div>
+
+                <!-- ===== ПАНЕЛЬ: УЧАСТНИКИ ===== -->
+                <div class="guild-panel active" id="panel-members">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+                        <span style="color:var(--text-muted);font-size:0.85rem;">
+                            👥 Всего участников: <strong id="membersTotalLabel" style="color:#fff;">0</strong>
+                        </span>
+                        <div style="display:flex;gap:8px;">
+                            <input type="text" id="memberSearchInput" placeholder="🔍 Поиск..." 
+                                   style="padding:8px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:rgba(255,255,255,0.02);color:#fff;font-size:0.85rem;outline:none;width:180px;">
+                            <button class="btn-action-sm gold" onclick="sortMembers()">↕️ Сортировка</button>
+                        </div>
+                    </div>
+                    <div class="members-grid" id="membersGrid">
+                        <div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-muted);">
+                            👥 Загрузка участников...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== ПАНЕЛЬ: ЧАТ ===== -->
+                <div class="guild-panel" id="panel-chat">
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chatMessages">
+                            <div style="color:var(--text-muted);text-align:center;padding:30px;font-size:0.9rem;">
+                                💬 Загрузка сообщений...
+                            </div>
+                        </div>
+                        <div class="chat-input-area">
+                            <input type="text" id="chatInput" placeholder="Введите сообщение..." maxlength="300">
+                            <button class="btn-send" id="chatSendBtn" onclick="sendChatMessage()">
+                                📨 Отправить
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== ПАНЕЛЬ: СТАТИСТИКА ===== -->
+                <div class="guild-panel" id="panel-stats">
+                    <div class="stats-grid" id="statsGrid">
+                        <div class="stat-item">
+                            <span class="stat-value">—</span>
+                            <span class="stat-label">Загрузка...</span>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:16px;" id="guildAchievements">
+                        <div style="background:rgba(255,215,0,0.01);border:1px solid rgba(255,215,0,0.03);border-radius:var(--radius-sub);padding:16px 20px;text-align:center;color:var(--text-muted);font-size:0.85rem;">
+                            🏆 Достижения гильдии
+                        </div>
+                        <div style="background:rgba(255,215,0,0.01);border:1px solid rgba(255,215,0,0.03);border-radius:var(--radius-sub);padding:16px 20px;text-align:center;color:var(--text-muted);font-size:0.85rem;">
+                            📈 Рейтинг: #<span id="guildRank">—</span>
+                        </div>
+                        <div style="background:rgba(255,215,0,0.01);border:1px solid rgba(255,215,0,0.03);border-radius:var(--radius-sub);padding:16px 20px;text-align:center;color:var(--text-muted);font-size:0.85rem;">
+                            🎯 Очков гильдии: <span id="guildPoints" style="color:#fff;font-weight:700;">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== ПАНЕЛЬ: ТЕГИ ===== -->
+                <div class="guild-panel" id="panel-tags">
+                    <div style="background:rgba(255,215,0,0.02);border:1px solid rgba(255,215,0,0.04);border-radius:var(--radius-sub);padding:14px 20px;margin-bottom:16px;color:var(--text-muted);font-size:0.9rem;">
+                        🏷️ Назначайте теги (префиксы) участникам. Теги отображаются в чате и рядом с именем.
+                    </div>
+                    <div class="members-grid" id="tagsMembersGrid"></div>
+                </div>
+
+                <!-- ===== ПАНЕЛЬ: РАНГИ ===== -->
+                <div class="guild-panel" id="panel-ranks">
+                    <div style="background:rgba(123,97,255,0.02);border:1px solid rgba(123,97,255,0.04);border-radius:var(--radius-sub);padding:14px 20px;margin-bottom:16px;color:var(--text-muted);font-size:0.9rem;">
+                        🎖️ Назначайте ранги участникам для распределения ролей в гильдии.
+                    </div>
+                    <div style="display:grid;gap:12px;" id="ranksGrid"></div>
+                </div>
+
+                <!-- ===== ПАНЕЛЬ: КАЗНА ===== -->
+                <div class="guild-panel" id="panel-treasury">
+                    <div class="treasury-grid" id="treasuryGrid">
+                        <div class="treasury-item">
+                            <span class="treasury-value" id="treasuryGold">0</span>
+                            <span class="treasury-label">🪙 Золото в казне</span>
+                        </div>
+                        <div class="treasury-item">
+                            <span class="treasury-value" id="treasuryDonations">0</span>
+                            <span class="treasury-label">📦 Всего пожертвований</span>
+                        </div>
+                    </div>
+                    <div class="donate-buttons">
+                        <button class="btn-donate" onclick="donateToTreasury('gold')">💰 Пожертвовать 1000🪙</button>
+                        <button class="btn-donate all" onclick="donateToTreasury('all')">⭐ Пожертвовать всё</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== СПИСОК ВСЕХ ГИЛЬДИЙ ===== -->
+            <div id="guildsListContainer">
+                <div class="guild-list-header">
+                    <div class="title">📋 Доступные гильдии</div>
+                    <div class="controls">
+                        <input type="text" id="guildSearchInput" class="guild-search" placeholder="🔍 Поиск гильдии...">
+                        <button class="btn-action-sm gold" onclick="sortGuilds()">↕️ Сортировка</button>
+                        <button class="btn-refresh" onclick="refreshGuilds()">🔄 Обновить</button>
+                    </div>
+                </div>
+                <div class="guilds-grid" id="guildsGrid">
+                    <div class="guild-card empty-state">
+                        <span class="empty-icon">🏛️</span>
+                        <div>Загрузка гильдий...</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ===== МОДАЛКА: СОЗДАНИЕ ГИЛЬДИИ ===== -->
+    <div class="modal-overlay" id="createGuildModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeCreateGuildModal()">✕</button>
+            <div class="modal-title">✨ Создание гильдии</div>
+            <div class="modal-subtitle">Стань главой собственной гильдии и приведи героев к славе!</div>
+
+            <div class="cost-info">
+                💰 Стоимость создания: <span class="cost-amount">50 000 🪙</span>
+                <span style="margin-left:auto;font-size:0.75rem;opacity:0.5;">+ 10 💎</span>
+            </div>
+
+            <div class="form-group">
+                <label>Название гильдии</label>
+                <input type="text" id="guildNameInput" placeholder="Введите название..." maxlength="25" minlength="3">
+                <div style="font-size:0.7rem;color:var(--text-muted);margin-top:4px;">
+                    <span id="nameCounter">0</span>/25 символов
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Выберите эмодзи</label>
+                <div class="emoji-grid" id="emojiGrid"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Описание гильдии (необязательно)</label>
+                <input type="text" id="guildDescInput" placeholder="Краткое описание..." maxlength="100">
+            </div>
+
+            <div class="error-msg" id="guildCreateError"></div>
+            <button class="btn-submit" onclick="createGuild()">🚀 Создать гильдию</button>
+        </div>
+    </div>
+
+    <!-- ===== МОДАЛКА: ПРИГЛАШЕНИЕ ===== -->
+    <div class="modal-overlay" id="inviteModal">
+        <div class="modal" style="max-width:420px;">
+            <button class="modal-close" onclick="closeInviteModal()">✕</button>
+            <div class="modal-title">📋 Приглашение</div>
+            <div class="modal-subtitle">Отправь ссылку друзьям!</div>
+            <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,215,0,0.04);border-radius:12px;padding:16px;word-break:break-all;font-size:0.85rem;color:var(--text-muted);margin-bottom:16px;font-family:monospace;" id="inviteLink">
+                Загрузка...
+            </div>
+            <button class="btn-submit" onclick="copyInviteLink()" style="font-size:0.85rem;padding:12px;">📋 Скопировать ссылку</button>
+        </div>
+    </div>
+
+    <!-- ==============================================================
+         ВЕСЬ JAVASCRIPT
+         ============================================================== -->
+    <script>
+        // ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =====
+        let guildEmojis = [];
+        let selectedEmoji = '⚔️';
+        let myGuild = null;
+        let myGuildId = null;
+        let allGuilds = {};
+        let chatPollInterval = null;
+        let currentUser = null;
+        let memberSortAsc = true;
+        let guildSortAsc = true;
+        let rankOptions = ['Новичок', 'Участник', 'Ветеран', 'Старейшина', 'Заместитель', 'Владелец'];
+        let chatUnread = false;
+
+        // ===== ЗАГРУЗКА СТРАНИЦЫ =====
+		window.onload = async function() {
+			if (typeof loadGame === 'function') {
+				await loadGame(true);
+			}
+			
+			updateTopBar();
+			
+			currentUser = JSON.parse(localStorage.getItem('neo_user') || 'null');
+
+			loadGuilds();
+			renderGuilds();
+			setupTabs();
+			setupChatInput();
+			setupSearch();
+			setupNameCounter();
+
+			// Обновление каждые 30 секунд
+			setInterval(async () => {
+				if (typeof loadGame === 'function') {
+					await loadGame(true);
+				}
+				updateTopBar();
+				loadGuilds();
+				if (myGuildId) {
+					loadMembers();
+					loadStats();
+				}
+				renderGuilds();
+			}, 30000);
+		};
+
+        // ===== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ =====
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function generateInviteCode() {
+            return Math.random().toString(36).substring(2, 8).toUpperCase();
+        }
+
+        function navigateTo(page) {
+			// Перенаправляем на указанную страницу
+			window.location.href = page;
+		}
+
+        function loadGame(silent) {
+            return Promise.resolve();
+        }
+
+		
+
+		// ===== ОБНОВЛЕНИЕ ТОП-БАРА =====
+		// ===== ОБНОВЛЕНИЕ ТОП-БАРА (ПОЛНОСТЬЮ ПЕРЕДЕЛАНО) =====
+		function updateTopBar() {
+			let level = 1;
+			let gold = 0;
+			let souls = 0;
+			let xp = 0;
+			let xpNeeded = 100;
+			
+			// Пробуем взять из state (core.js)
+			if (typeof state !== 'undefined' && state) {
+				level = state.level || 1;
+				gold = state.gold || 0;
+				souls = state.souls || 0;
+				xp = state.xp || 0;
+				xpNeeded = state.xpNeeded || (level * 100 + 50);
+			}
+			
+			// Если state пустой - берем из localStorage
+			if (level === 1 && gold === 0 && xp === 0) {
+				try {
+					const stateData = JSON.parse(localStorage.getItem('neo_rpg_save') || '{}');
+					level = stateData.level || 1;
+					gold = stateData.gold || 0;
+					souls = stateData.souls || 0;
+					xp = stateData.xp || 0;
+					xpNeeded = stateData.xpNeeded || (level * 100 + 50);
+				} catch(e) {}
+			}
+			
+			// ОБНОВЛЯЕМ DOM
+			document.getElementById('hero-level').textContent = level;
+			document.getElementById('gold-display').textContent = gold;
+			document.getElementById('souls-display').textContent = souls;
+			
+			const pct = Math.min((xp / xpNeeded) * 100, 100);
+			document.getElementById('hero-xp-bar').style.width = pct + '%';
+			document.getElementById('hero-xp-text').textContent = xp;
+			document.getElementById('hero-xp-max').textContent = xpNeeded;
+			
+			// Если есть функция updateStats из core.js - вызываем её
+			if (typeof updateStats === 'function') {
+				updateStats();
+			}
+		}
+
+
+
+        function showNotification(title, message, type = 'info', duration = 3000) {
+            const colors = {
+                success: '#00ff88',
+                error: '#ff4d6d',
+                info: '#00ccff',
+                warning: '#ffd700'
+            };
+            
+            document.querySelectorAll('.custom-notification').forEach(el => el.remove());
+            
+            const div = document.createElement('div');
+            div.className = 'custom-notification';
+            div.style.cssText = `
+                position: fixed; 
+                bottom: 20px; 
+                right: 20px;
+                background: rgba(10,6,24,0.95); 
+                border: 1px solid ${colors[type] || '#fff'};
+                color: #fff; 
+                padding: 16px 24px; 
+                border-radius: 12px;
+                z-index: 99999; 
+                max-width: 350px;
+                font-family: 'Inter', sans-serif;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+                animation: slideUp 0.3s ease;
+                backdrop-filter: blur(20px);
+            `;
+            div.innerHTML = `
+                <div style="font-weight:700;color:${colors[type] || '#fff'};">${title}</div>
+                <div style="font-size:0.9rem;color:#aaa;margin-top:4px;">${message}</div>
+            `;
+            document.body.appendChild(div);
+            
+            setTimeout(() => {
+                div.style.opacity = '0';
+                div.style.transition = 'opacity 0.3s';
+                setTimeout(() => div.remove(), 300);
+            }, duration);
+        }
+
+        // ===== ЗАГРУЗКА ГИЛЬДИЙ =====
+        async function loadGuilds() {
+            try {
+                const response = await fetch('/api/guilds');
+                const data = await response.json();
+                if (data.success) {
+                    allGuilds = data.guilds || {};
+                    guildEmojis = data.emojis || ['⚔️', '🛡️', '🐉', '👑', '⭐', '🔥', '💀', '🌈', '🦅', '🐺', '🦁', '🐲', '🌀', '⚡', '🌙', '☀️', '🍀', '🎯', '🏆', '💎', '🌸', '🌺', '🦄', '🎭', '🏹', '🗡️', '⚜️', '🌟', '❄️', '🌊'];
+                    
+                    document.getElementById('guildCountNumber').textContent = Object.keys(allGuilds).length;
+                    
+                    let totalMembers = 0;
+                    Object.values(allGuilds).forEach(g => {
+                        totalMembers += (g.members || []).length;
+                    });
+                    document.getElementById('totalMembersCount').textContent = totalMembers;
+                    
+                    await loadMyGuild();
+					
+					updateTopBar();
+                }
+            } catch(e) {
+                console.error('Ошибка загрузки гильдий:', e);
+                showNotification('❌ Ошибка', 'Не удалось загрузить гильдии', 'error');
+            }
+        }
+
+        // ===== МОЯ ГИЛЬДИЯ =====
+        async function loadMyGuild() {
+            if (!currentUser || !currentUser.username) {
+                document.getElementById('myGuildContainer').style.display = 'none';
+                document.getElementById('guildsListContainer').style.display = 'block';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/guilds/my', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: currentUser.username })
+                });
+                const data = await response.json();
+                
+                if (data.success && data.guild) {
+                    myGuild = data.guild;
+                    myGuildId = data.guildId;
+                    
+                    document.getElementById('myGuildContainer').style.display = 'block';
+                    document.getElementById('myGuildEmoji').textContent = myGuild.emoji || '⚔️';
+                    document.getElementById('myGuildName').textContent = myGuild.name;
+                    document.getElementById('myGuildOwner').textContent = myGuild.owner;
+                    document.getElementById('myGuildMemberCount').textContent = myGuild.members ? myGuild.members.length : 0;
+                    document.getElementById('myGuildCreated').textContent = myGuild.createdAt ? new Date(myGuild.createdAt).toLocaleDateString() : '—';
+                    document.getElementById('myGuildLevel').textContent = myGuild.level || 1;
+                    document.getElementById('myGuildLevelBadge').textContent = '⭐ Ур. ' + (myGuild.level || 1);
+                    document.getElementById('membersBadge').textContent = myGuild.members ? myGuild.members.length : 0;
+                    
+                    document.getElementById('guildsListContainer').style.display = 'none';
+                    
+                    const isOwner = myGuild.owner === currentUser.username;
+                    document.getElementById('tagsTab').style.display = isOwner ? 'inline-block' : 'none';
+                    document.getElementById('ranksTab').style.display = isOwner ? 'inline-block' : 'none';
+                    document.getElementById('treasuryTab').style.display = isOwner ? 'inline-block' : 'none';
+                    
+                    loadMembers();
+                    loadChat();
+                    loadStats();
+                    if (isOwner) {
+                        loadTagsPanel();
+                        loadRanksPanel();
+                        loadTreasury();
+                    }
+                    
+                    if (chatPollInterval) clearInterval(chatPollInterval);
+                    chatPollInterval = setInterval(loadChat, 3000);
+                    
+                } else {
+                    document.getElementById('myGuildContainer').style.display = 'none';
+                    document.getElementById('guildsListContainer').style.display = 'block';
+                    myGuild = null;
+                    myGuildId = null;
+                    if (chatPollInterval) {
+                        clearInterval(chatPollInterval);
+                        chatPollInterval = null;
+                    }
+                }
+            } catch(e) {
+                console.error('Ошибка загрузки моей гильдии:', e);
+            }
+        }
+
+        // ===== УЧАСТНИКИ =====
+        function loadMembers() {
+            if (!myGuildId) return;
+            
+            fetch(`/api/guilds/${myGuildId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const guild = data.guild;
+                        const grid = document.getElementById('membersGrid');
+                        const members = guild.members || [];
+                        const tags = guild.tags || {};
+                        const ranks = guild.ranks || {};
+                        
+                        document.getElementById('membersTotalLabel').textContent = members.length;
+                        
+                        let sortedMembers = [...members];
+                        if (memberSortAsc) {
+                            sortedMembers.sort((a, b) => {
+                                if (a === guild.owner) return -1;
+                                if (b === guild.owner) return 1;
+                                return a.localeCompare(b);
+                            });
+                        } else {
+                            sortedMembers.sort((a, b) => {
+                                if (a === guild.owner) return -1;
+                                if (b === guild.owner) return 1;
+                                return b.localeCompare(a);
+                            });
+                        }
+                        
+                        const search = document.getElementById('memberSearchInput').value.toLowerCase();
+                        if (search) {
+                            sortedMembers = sortedMembers.filter(m => m.toLowerCase().includes(search));
+                        }
+                        
+                        grid.innerHTML = '';
+                        
+                        if (sortedMembers.length === 0) {
+                            grid.innerHTML = `
+                                <div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-muted);">
+                                    ${search ? '🔍 Ничего не найдено' : '👥 Пока нет участников'}
+                                </div>
+                            `;
+                            return;
+                        }
+                        
+                        sortedMembers.forEach(m => {
+                            const isOwner = m === guild.owner;
+                            const tag = tags[m] || '';
+                            const rank = ranks[m] || 'Участник';
+                            const isOnline = Math.random() > 0.3;
+                            
+                            const card = document.createElement('div');
+                            card.className = 'member-card';
+                            card.innerHTML = `
+                                <div class="member-info">
+                                    <div class="member-name">
+                                        ${m} ${isOwner ? '👑' : ''}
+                                        <span class="member-online ${isOnline ? 'online' : 'offline'}"></span>
+                                    </div>
+                                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                        ${tag ? `<span class="member-tag">🏷️ ${tag}</span>` : ''}
+                                        <span class="member-rank">${rank}</span>
+                                    </div>
+                                    <div class="member-role ${isOwner ? 'owner' : ''}">
+                                        ${isOwner ? '👑 Владелец' : '🎖️ ' + rank}
+                                    </div>
+                                </div>
+                                <div class="member-actions">
+                                    ${!isOwner && myGuild && myGuild.owner === currentUser?.username ? `
+                                        <button class="btn-action-sm gold" onclick="transferOwnership('${m}')">👑 Сделать владельцем</button>
+                                        <button class="btn-action-sm danger" onclick="kickMember('${m}')">✕ Исключить</button>
+                                    ` : ''}
+                                    ${myGuild && myGuild.owner === currentUser?.username && !isOwner ? `
+                                        <button class="btn-action-sm cyan" onclick="changeRankFromMembers('${m}')">🎖️ Ранг</button>
+                                    ` : ''}
+                                </div>
+                            `;
+                            grid.appendChild(card);
+                        });
+                    }
+                })
+                .catch(e => console.error('Ошибка загрузки участников:', e));
+        }
+
+        // ===== ЧАТ =====
+        function loadChat() {
+            if (!myGuildId) return;
+            
+            fetch(`/api/guilds/chat/${myGuildId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const container = document.getElementById('chatMessages');
+                        const chat = data.chat || [];
+                        const tags = myGuild.tags || {};
+                        const ranks = myGuild.ranks || {};
+                        
+                        const wasAtBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 30;
+                        
+                        container.innerHTML = '';
+                        
+                        if (chat.length === 0) {
+                            container.innerHTML = `
+                                <div style="color:var(--text-muted);text-align:center;padding:40px;font-size:0.9rem;">
+                                    💬 Пока нет сообщений.<br>
+                                    <span style="font-size:0.8rem;opacity:0.5;">Напишите что-нибудь!</span>
+                                </div>
+                            `;
+                        }
+                        
+                        chat.forEach((msg, index) => {
+                            const isOwner = msg.username === myGuild.owner;
+                            const tag = tags[msg.username] || '';
+                            const rank = ranks[msg.username] || '';
+                            const isSystem = msg.system || false;
+                            
+                            const div = document.createElement('div');
+                            div.className = `chat-message ${isOwner ? 'owner' : ''}`;
+                            div.style.animationDelay = (index * 0.02) + 's';
+                            
+                            const time = new Date(msg.timestamp).toLocaleTimeString();
+                            
+                            if (isSystem) {
+                                div.style.textAlign = 'center';
+                                div.style.background = 'rgba(123,97,255,0.02)';
+                                div.style.borderColor = 'rgba(123,97,255,0.04)';
+                                div.style.maxWidth = '100%';
+                                div.innerHTML = `
+                                    <div style="color:var(--text-muted);font-size:0.8rem;">
+                                        ✨ ${msg.message}
+                                    </div>
+                                `;
+                            } else {
+                                div.innerHTML = `
+                                    <div class="msg-header">
+                                        <span class="msg-username">${escapeHtml(msg.username)}</span>
+                                        ${tag ? `<span class="msg-tag">🏷️ ${escapeHtml(tag)}</span>` : ''}
+                                        ${rank ? `<span class="msg-rank">${rank}</span>` : ''}
+                                        <span class="msg-time">${time}</span>
+                                    </div>
+                                    <div class="msg-text">${escapeHtml(msg.message)}</div>
+                                `;
+                            }
+                            container.appendChild(div);
+                        });
+                        
+                        if (wasAtBottom || chat.length > 0) {
+                            container.scrollTop = container.scrollHeight;
+                        }
+                        
+                        if (chat.length > 0 && !wasAtBottom) {
+                            document.getElementById('chatBadge').style.display = 'inline-block';
+                            chatUnread = true;
+                        } else {
+                            document.getElementById('chatBadge').style.display = 'none';
+                            chatUnread = false;
+                        }
+                    }
+                })
+                .catch(e => console.error('Ошибка загрузки чата:', e));
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (!msg || !myGuildId || !currentUser) return;
+            
+            input.value = '';
+            document.getElementById('chatSendBtn').disabled = true;
+            
+            fetch('/api/guilds/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: currentUser.username,
+                    guildId: myGuildId,
+                    message: msg
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    loadChat();
+                    document.getElementById('chatBadge').style.display = 'none';
+                    chatUnread = false;
+                } else {
+                    showNotification('❌ Ошибка', data.message || 'Не удалось отправить', 'error');
+                }
+            })
+            .catch(e => {
+                showNotification('❌ Ошибка', 'Серверная ошибка', 'error');
+            })
+            .finally(() => {
+                document.getElementById('chatSendBtn').disabled = false;
+            });
+        }
+
+        // ===== СТАТИСТИКА =====
+        function loadStats() {
+            if (!myGuildId) return;
+            
+            fetch(`/api/guilds/${myGuildId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const guild = data.guild;
+                        const grid = document.getElementById('statsGrid');
+                        
+                        const memberCount = guild.members ? guild.members.length : 0;
+                        const xpNeeded = (guild.level || 1) * 200 + 100;
+                        const xpPercent = ((guild.xp || 0) / xpNeeded * 100).toFixed(1);
+                        
+                        grid.innerHTML = `
+                            <div class="stat-item">
+                                <span class="stat-value">${memberCount}</span>
+                                <span class="stat-label">👥 Участников</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">${guild.level || 1}</span>
+                                <span class="stat-label">📈 Уровень гильдии</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">${guild.xp || 0}</span>
+                                <span class="stat-label">✨ Опыт гильдии</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">${xpPercent}%</span>
+                                <span class="stat-label">📊 До след. уровня</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">${guild.gold || 0}</span>
+                                <span class="stat-label">💰 Казна</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" style="font-size:1.6rem;">${guild.owner}</span>
+                                <span class="stat-label">👑 Владелец</span>
+                            </div>
+                        `;
+                        
+                        const guilds = Object.values(allGuilds);
+                        const sorted = [...guilds].sort((a, b) => (b.level || 1) - (a.level || 1) || (b.xp || 0) - (a.xp || 0));
+                        const rank = sorted.findIndex(g => g.id === myGuildId) + 1;
+                        document.getElementById('guildRank').textContent = rank || '—';
+                        document.getElementById('guildPoints').textContent = (guild.level || 1) * 100 + (guild.xp || 0);
+                    }
+                })
+                .catch(e => console.error('Ошибка загрузки статистики:', e));
+        }
+
+        // ===== ТЕГИ =====
+        function loadTagsPanel() {
+            if (!myGuild || myGuild.owner !== currentUser?.username) return;
+            
+            fetch(`/api/guilds/${myGuildId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const guild = data.guild;
+                        const tags = guild.tags || {};
+                        const grid = document.getElementById('tagsMembersGrid');
+                        grid.innerHTML = '';
+                        
+                        const members = guild.members || [];
+                        if (members.length === 0) {
+                            grid.innerHTML = `
+                                <div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-muted);">
+                                    👥 Нет участников для управления тегами
+                                </div>
+                            `;
+                            return;
+                        }
+                        
+                        members.forEach(m => {
+                            const isOwner = m === guild.owner;
+                            const tag = tags[m] || '';
+                            const card = document.createElement('div');
+                            card.className = 'member-card';
+                            card.innerHTML = `
+                                <div class="member-info">
+                                    <div class="member-name">${m} ${isOwner ? '👑' : ''}</div>
+                                    <div class="member-tag" id="tag_display_${m}">
+                                        ${tag ? `🏷️ ${tag}` : 'Без тега'}
+                                    </div>
+                                </div>
+                                <div class="tag-control">
+                                    <input type="text" id="tag_input_${m}" placeholder="Тег..." value="${tag}" maxlength="20">
+                                    <button class="btn-apply" onclick="setTag('${m}')">✔</button>
+                                    ${tag ? `<button class="btn-action-sm danger" onclick="removeTag('${m}')">✕</button>` : ''}
+                                </div>
+                            `;
+                            grid.appendChild(card);
+                        });
+                    }
+                })
+                .catch(e => console.error('Ошибка загрузки тегов:', e));
+        }
+
+        function setTag(target) {
+            const input = document.getElementById(`tag_input_${target}`);
+            const tag = input.value.trim();
+            if (!tag) {
+                showNotification('⚠️', 'Введите тег', 'warning');
+                return;
+            }
+            
+            fetch('/api/guilds/set-tag', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: currentUser.username,
+                    guildId: myGuildId,
+                    target: target,
+                    tag: tag
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅ Тег обновлён', `Тег "${tag}" для ${target}`, 'success');
+                    loadTagsPanel();
+                    loadMembers();
+                    loadChat();
+                } else {
+                    showNotification('❌ Ошибка', data.message || 'Не удалось установить тег', 'error');
+                }
+            })
+            .catch(e => showNotification('❌ Ошибка', 'Серверная ошибка', 'error'));
+        }
+
+        function removeTag(target) {
+            fetch('/api/guilds/set-tag', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: currentUser.username,
+                    guildId: myGuildId,
+                    target: target,
+                    tag: ''
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅ Тег удалён', `Тег для ${target} удалён`, 'success');
+                    loadTagsPanel();
+                    loadMembers();
+                    loadChat();
+                } else {
+                    showNotification('❌ Ошибка', data.message || 'Не удалось удалить тег', 'error');
+                }
+            })
+            .catch(e => showNotification('❌ Ошибка', 'Серверная ошибка', 'error'));
+        }
+
+        // ===== РАНГИ =====
+        function loadRanksPanel() {
+            if (!myGuild || myGuild.owner !== currentUser?.username) return;
+            
+            fetch(`/api/guilds/${myGuildId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const guild = data.guild;
+                        const ranks = guild.ranks || {};
+                        const grid = document.getElementById('ranksGrid');
+                        grid.innerHTML = '';
+                        
+                        const members = guild.members || [];
+                        if (members.length === 0) {
+                            grid.innerHTML = `
+                                <div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-muted);">
+                                    👥 Нет участников для управления рангами
+                                </div>
+                            `;
+                            return;
+                        }
+                        
+                        members.forEach(m => {
+                            const isOwner = m === guild.owner;
+                            const currentRank = ranks[m] || 'Участник';
+                            const card = document.createElement('div');
+                            card.className = 'member-card';
+                            card.innerHTML = `
+                                <div class="member-info">
+                                    <div class="member-name">${m} ${isOwner ? '👑' : ''}</div>
+                                    <div style="font-size:0.7rem;color:var(--accent-neon);">
+                                        🎖️ ${isOwner ? 'Владелец' : currentRank}
+                                    </div>
+                                </div>
+                                ${!isOwner ? `
+                                    <div class="rank-control">
+                                        <select id="rank_select_${m}">
+                                            ${rankOptions.map(r => `
+                                                <option value="${r}" ${r === currentRank ? 'selected' : ''}>${r}</option>
+                                            `).join('')}
+                                        </select>
+                                        <button class="btn-rank" onclick="setRank('${m}')">✔</button>
+                                    </div>
+                                ` : ''}
+                            `;
+                            grid.appendChild(card);
+                        });
+                    }
+                })
+                .catch(e => console.error('Ошибка загрузки рангов:', e));
+        }
+
+        function setRank(target) {
+            const select = document.getElementById(`rank_select_${target}`);
+            const rank = select.value;
+            
+            fetch('/api/guilds/set-rank', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: currentUser.username,
+                    guildId: myGuildId,
+                    target: target,
+                    rank: rank
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅ Ранг обновлён', `${target} теперь "${rank}"`, 'success');
+                    loadRanksPanel();
+                    loadMembers();
+                } else {
+                    showNotification('❌ Ошибка', data.message || 'Не удалось установить ранг', 'error');
+                }
+            })
+            .catch(e => showNotification('❌ Ошибка', 'Серверная ошибка', 'error'));
+        }
+
+        function changeRankFromMembers(target) {
+            const ranks = ['Новичок', 'Участник', 'Ветеран', 'Старейшина', 'Заместитель'];
+            const currentRank = (myGuild.ranks && myGuild.ranks[target]) || 'Участник';
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay active';
+            modal.style.display = 'flex';
+            modal.innerHTML = `
+                <div class="modal" style="max-width:400px;">
+                    <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">✕</button>
+                    <div class="modal-title">🎖️ Изменить ранг</div>
+                    <div class="modal-subtitle">Выберите ранг для ${target}</div>
+                    <div style="display:grid;gap:10px;margin:16px 0;">
+                        ${ranks.map(r => `
+                            <button onclick="setRankFromModal('${target}','${r}')" 
+                                    style="padding:12px;border-radius:12px;border:1px solid ${r === currentRank ? 'rgba(255,215,0,0.2)' : 'rgba(255,255,255,0.03)'};background:${r === currentRank ? 'rgba(255,215,0,0.04)' : 'rgba(255,255,255,0.01)'};color:#fff;cursor:pointer;font-size:0.9rem;transition:all 0.3s;">
+                                ${r} ${r === currentRank ? '✅' : ''}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) this.remove();
+            });
+        }
+
+        function setRankFromModal(target, rank) {
+            document.querySelector('.modal-overlay.active')?.remove();
+            
+            fetch('/api/guilds/set-rank', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: currentUser.username,
+                    guildId: myGuildId,
+                    target: target,
+                    rank: rank
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅ Ранг обновлён', `${target} теперь "${rank}"`, 'success');
+                    loadRanksPanel();
+                    loadMembers();
+                } else {
+                    showNotification('❌ Ошибка', data.message || 'Не удалось установить ранг', 'error');
+                }
+            })
+            .catch(e => showNotification('❌ Ошибка', 'Серверная ошибка', 'error'));
+        }
+
+        // ===== КАЗНА =====
+        function loadTreasury() {
+            if (!myGuildId) return;
+            
+            fetch(`/api/guilds/${myGuildId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const guild = data.guild;
+                        document.getElementById('treasuryGold').textContent = guild.gold || 0;
+                        document.getElementById('treasuryDonations').textContent = guild.donations || 0;
+                    }
+                })
+                .catch(e => console.error('Ошибка загрузки казны:', e));
+        }
+
+        function donateToTreasury(type) {
+			if (!myGuildId || !currentUser) {
+				showNotification('❌ Ошибка', 'Вы не в гильдии', 'error');
+				return;
+			}
+			
+			let amount = 0;
+			
+			// Загружаем свежие данные
+			fetch('/api/load', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ username: currentUser.username })
+			})
+			.then(res => res.json())
+			.then(loadData => {
+				if (loadData.success && loadData.saveData) {
+					try {
+						const parsed = JSON.parse(loadData.saveData);
+						if (typeof state !== 'undefined' && state) {
+							const currentShopItems = state.shopItems;
+							Object.assign(state, parsed);
+							state.shopItems = currentShopItems;
+							localStorage.setItem('neo_rpg_save', JSON.stringify(state));
+						}
+					} catch(e) {
+						console.error('Ошибка парсинга saveData:', e);
+					}
+				}
+				
+				// Получаем золото
+				let userGold = 0;
+				if (typeof state !== 'undefined' && state) {
+					userGold = state.gold || 0;
+				}
+				
+				if (userGold === 0) {
+					try {
+						const saveData = JSON.parse(localStorage.getItem('neo_rpg_save') || '{}');
+						userGold = saveData.gold || 0;
+					} catch(e) {}
+				}
+				
+				// Проверяем достаточно ли золота
+				if (type === 'gold') {
+					amount = 1000;
+					if (userGold < amount) {
+						showNotification('❌', `Недостаточно золота! У вас ${userGold} 🪙, нужно ${amount} 🪙`, 'error');
+						return;
+					}
+				} else if (type === 'all') {
+					amount = userGold;
+					if (amount < 100) {
+						showNotification('❌', 'Слишком мало золота (минимум 100)', 'error');
+						return;
+					}
+					if (!confirm(`Пожертвовать всё золото (${amount} 🪙)?`)) return;
+				} else {
+					showNotification('❌', 'Неизвестный тип', 'error');
+					return;
+				}
+				
+				// Отключаем кнопки
+				document.querySelectorAll('.btn-donate').forEach(btn => btn.disabled = true);
+				
+				// Отправляем запрос на сервер
+				fetch('/api/guilds/donate', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						username: currentUser.username,
+						guildId: myGuildId,
+						amount: amount,
+						currency: 'gold'
+					})
+				})
+				.then(res => res.json())
+				.then(data => {
+					if (data.success) {
+						// ===== ОБНОВЛЯЕМ СОСТОЯНИЕ =====
+						let updatedGold = 0;
+						if (data.saveData) {
+							try {
+								const parsed = JSON.parse(data.saveData);
+								if (typeof state !== 'undefined' && state) {
+									const currentShopItems = state.shopItems;
+									Object.assign(state, parsed);
+									state.shopItems = currentShopItems;
+									localStorage.setItem('neo_rpg_save', JSON.stringify(state));
+									updatedGold = state.gold || 0;
+								}
+							} catch(e) {
+								console.error('Ошибка парсинга saveData:', e);
+							}
+						}
+						
+						// Если не удалось получить из saveData, обновляем вручную
+						if (updatedGold === 0 && typeof state !== 'undefined' && state) {
+							state.gold = (state.gold || 0) - amount;
+							updatedGold = state.gold;
+							localStorage.setItem('neo_rpg_save', JSON.stringify(state));
+						}
+						
+						// ===== ОБНОВЛЯЕМ ОТОБРАЖЕНИЕ =====
+						// 1. Обновляем топ-бар
+						updateTopBar();
+						
+						// 2. Обновляем казну гильдии
+						loadTreasury();
+						loadStats();
+						
+						// 3. Если есть функция updateStats из core.js
+						if (typeof updateStats === 'function') {
+							updateStats();
+						}
+						
+						// 4. Обновляем данные гильдий
+						loadGuilds();
+						
+						// 5. Показываем уведомление
+						showNotification('✅ Пожертвование', `Вы пожертвовали ${amount} 🪙 в казну гильдии! Осталось: ${updatedGold} 🪙`, 'success', 4000);
+						
+					} else {
+						if (data.banned) {
+							showNotification('⛔ Доступ заблокирован', data.message || 'Вы забанены', 'error');
+						} else {
+							showNotification('❌ Ошибка', data.message || 'Не удалось пожертвовать', 'error');
+						}
+					}
+				})
+				.catch(e => {
+					console.error('Ошибка пожертвования:', e);
+					showNotification('❌ Ошибка', 'Серверная ошибка. Попробуйте позже.', 'error');
+				})
+				.finally(() => {
+					document.querySelectorAll('.btn-donate').forEach(btn => btn.disabled = false);
+				});
+			})
+			.catch(e => {
+				console.error('Ошибка загрузки данных:', e);
+				showNotification('❌ Ошибка', 'Не удалось загрузить данные', 'error');
+			});
+		}
+
+        // ===== УПРАВЛЕНИЕ ГИЛЬДИЕЙ =====
+        function transferOwnership(newOwner) {
+            if (!confirm(`Передать владение гильдией "${myGuild.name}" игроку ${newOwner}?`)) return;
+            
+            fetch('/api/guilds/transfer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: currentUser.username,
+                    guildId: myGuildId,
+                    newOwner: newOwner
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('👑 Владелец изменён', data.message, 'success');
+                    loadGuilds();
+                    renderGuilds();
+                } else {
+                    showNotification('❌ Ошибка', data.message || 'Не удалось передать владение', 'error');
+                }
+            })
+            .catch(e => showNotification('❌ Ошибка', 'Серверная ошибка', 'error'));
+        }
+
+        function kickMember(target) {
+            if (!confirm(`Исключить игрока ${target} из гильдии?`)) return;
+            
+            fetch('/api/guilds/kick', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: currentUser.username,
+                    guildId: myGuildId,
+                    target: target
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✕ Исключён', data.message, 'info');
+                    loadGuilds();
+                    renderGuilds();
+                } else {
+                    showNotification('❌ Ошибка', data.message || 'Не удалось исключить', 'error');
+                }
+            })
+            .catch(e => showNotification('❌ Ошибка', 'Серверная ошибка', 'error'));
+        }
+
+        function leaveGuild() {
+            if (!myGuildId || !currentUser) return;
+            if (!confirm(`Вы уверены, что хотите покинуть гильдию "${myGuild.name}"?`)) return;
+            
+            fetch('/api/guilds/leave', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: currentUser.username,
+                    guildId: myGuildId
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.deleted) {
+                        showNotification('💔 Гильдия удалена', 'Так как вы были последним участником, гильдия распущена', 'error', 4000);
+                    } else {
+                        showNotification('🚪 Выход', data.message || 'Вы покинули гильдию', 'info', 3000);
+                    }
+                    loadGuilds();
+                    renderGuilds();
+                } else {
+                    showNotification('❌ Ошибка', data.message || 'Не удалось покинуть гильдию', 'error');
+                }
+            })
+            .catch(e => showNotification('❌ Ошибка', 'Серверная ошибка', 'error'));
+        }
+
+        // ===== ПРИГЛАШЕНИЕ =====
+        function copyGuildInvite() {
+            if (!myGuildId) return;
+            const inviteCode = generateInviteCode();
+            const link = `${window.location.origin}/invite/${myGuildId}/${inviteCode}`;
+            
+            document.getElementById('inviteLink').textContent = link;
+            document.getElementById('inviteModal').classList.add('active');
+        }
+
+        function closeInviteModal() {
+            document.getElementById('inviteModal').classList.remove('active');
+        }
+
+        function copyInviteLink() {
+            const link = document.getElementById('inviteLink').textContent;
+            navigator.clipboard.writeText(link).then(() => {
+                showNotification('✅ Скопировано!', 'Ссылка скопирована', 'success');
+                closeInviteModal();
+            }).catch(() => {
+                const input = document.createElement('input');
+                input.value = link;
+                document.body.appendChild(input);
+                input.select();
+                document.execCommand('copy');
+                input.remove();
+                showNotification('✅ Скопировано!', 'Ссылка скопирована', 'success');
+                closeInviteModal();
+            });
+        }
+
+        // ===== ВСТУПЛЕНИЕ =====
+        function joinGuild(guildId) {
+            if (!currentUser) {
+                showNotification('❌ Ошибка', 'Войдите в аккаунт', 'error');
+                return;
+            }
+            
+            fetch('/api/guilds/join', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: currentUser.username,
+                    guildId: guildId
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅ Вступление!', data.message || 'Вы вступили в гильдию!', 'success', 3000);
+                    loadGuilds();
+                    renderGuilds();
+                } else {
+                    showNotification('❌ Ошибка', data.message || 'Не удалось вступить', 'error');
+                }
+            })
+            .catch(e => showNotification('❌ Ошибка', 'Серверная ошибка', 'error'));
+        }
+
+        // ===== ОТОБРАЖЕНИЕ СПИСКА =====
+        function renderGuilds() {
+            const grid = document.getElementById('guildsGrid');
+            grid.innerHTML = '';
+            
+            const guilds = Object.values(allGuilds);
+            
+            if (guilds.length === 0) {
+                grid.innerHTML = `
+                    <div class="guild-card empty-state">
+                        <span class="empty-icon">🏛️</span>
+                        <div style="font-size:1.2rem;color:#fff;margin-bottom:8px;">Нет гильдий</div>
+                        <div style="font-size:0.85rem;color:#555;">Стань первым — создай свою гильдию!</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const search = document.getElementById('guildSearchInput').value.toLowerCase();
+            let filtered = guilds;
+            if (search) {
+                filtered = guilds.filter(g => 
+                    g.name.toLowerCase().includes(search) || 
+                    g.owner.toLowerCase().includes(search)
+                );
+            }
+            
+            if (guildSortAsc) {
+                filtered.sort((a, b) => (b.level || 1) - (a.level || 1) || (b.members ? b.members.length : 0) - (a.members ? a.members.length : 0));
+            } else {
+                filtered.sort((a, b) => (a.level || 1) - (b.level || 1) || (a.members ? a.members.length : 0) - (b.members ? b.members.length : 0));
+            }
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="guild-card empty-state">
+                        <span class="empty-icon">🔍</span>
+                        <div>Ничего не найдено</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            filtered.forEach((guild, index) => {
+                const isMember = guild.members && guild.members.includes(currentUser ? currentUser.username : null);
+                const isFull = guild.members && guild.members.length >= 20;
+                const isOwner = guild.owner === (currentUser ? currentUser.username : null);
+                
+                const card = document.createElement('div');
+                card.className = 'guild-card';
+                card.style.animationDelay = `${0.03 * (index + 1)}s`;
+                
+                let buttonText = '⬆ Вступить';
+                let buttonDisabled = false;
+                
+                if (isMember) {
+                    buttonText = '✅ Вы в гильдии';
+                    buttonDisabled = true;
+                } else if (isFull) {
+                    buttonText = '🔒 Мест нет';
+                    buttonDisabled = true;
+                } else if (!currentUser) {
+                    buttonText = '🔒 Войдите';
+                    buttonDisabled = true;
+                } else if (isOwner) {
+                    buttonText = '👑 Ваша гильдия';
+                    buttonDisabled = true;
+                }
+                
+                card.innerHTML = `
+                    <div class="guild-level-badge">⭐ Ур. ${guild.level || 1}</div>
+                    <div class="guild-top">
+                        <div class="guild-emoji">${guild.emoji || '⚔️'}</div>
+                        <div>
+                            <div class="guild-name-text">${escapeHtml(guild.name)}</div>
+                            <div class="guild-owner">👑 Владелец: <span>${escapeHtml(guild.owner)}</span></div>
+                        </div>
+                    </div>
+                    <div class="guild-members">
+                        👥 Участников: <span>${guild.members ? guild.members.length : 0}</span>
+                        &nbsp;•&nbsp; 📈 Уровень: <span>${guild.level || 1}</span>
+                    </div>
+                    <button class="btn-join" onclick="joinGuild('${guild.id}')" ${buttonDisabled ? 'disabled' : ''}>
+                        ${buttonText}
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ===== СОЗДАНИЕ ГИЛЬДИИ =====
+        function openCreateGuildModal() {
+            if (!currentUser) {
+                showNotification('❌ Ошибка', 'Войдите в аккаунт', 'error');
+                return;
+            }
+            
+            if (guildEmojis.length === 0) {
+                guildEmojis = ['⚔️', '🛡️', '🐉', '👑', '⭐', '🔥', '💀', '🌈', '🦅', '🐺', '🦁', '🐲', '🌀', '⚡', '🌙', '☀️', '🍀', '🎯', '🏆', '💎', '🌸', '🌺', '🦄', '🎭', '🏹', '🗡️', '⚜️', '🌟', '❄️', '🌊'];
+            }
+            
+            document.getElementById('guildNameInput').value = '';
+            document.getElementById('guildDescInput').value = '';
+            document.getElementById('guildCreateError').classList.remove('show');
+            selectedEmoji = '⚔️';
+            renderEmojiGrid();
+            document.getElementById('createGuildModal').classList.add('active');
+            document.getElementById('nameCounter').textContent = '0';
+        }
+
+        function closeCreateGuildModal() {
+            document.getElementById('createGuildModal').classList.remove('active');
+        }
+
+        function renderEmojiGrid() {
+            const grid = document.getElementById('emojiGrid');
+            grid.innerHTML = '';
+            
+            guildEmojis.forEach(emoji => {
+                const el = document.createElement('div');
+                el.className = `emoji-option ${emoji === selectedEmoji ? 'selected' : ''}`;
+                el.textContent = emoji;
+                el.onclick = () => {
+                    document.querySelectorAll('.emoji-option').forEach(e => e.classList.remove('selected'));
+                    el.classList.add('selected');
+                    selectedEmoji = emoji;
+                };
+                grid.appendChild(el);
+            });
+        }
+
+        function createGuild() {
+            if (!currentUser) {
+                showNotification('❌ Ошибка', 'Войдите в аккаунт', 'error');
+                return;
+            }
+            
+            const name = document.getElementById('guildNameInput').value.trim();
+            const desc = document.getElementById('guildDescInput').value.trim();
+            const errorEl = document.getElementById('guildCreateError');
+            
+            if (name.length < 3 || name.length > 25) {
+                errorEl.textContent = 'Название должно быть от 3 до 25 символов';
+                errorEl.classList.add('show');
+                return;
+            }
+            
+            const exists = Object.values(allGuilds).some(g => g.name.toLowerCase() === name.toLowerCase());
+            if (exists) {
+                errorEl.textContent = 'Гильдия с таким названием уже существует';
+                errorEl.classList.add('show');
+                return;
+            }
+            
+            fetch('/api/guilds/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: currentUser.username,
+                    name: name,
+                    emoji: selectedEmoji,
+                    description: desc
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    closeCreateGuildModal();
+                    showNotification('✨ Гильдия создана!', `${selectedEmoji} ${name} ждёт своих героев!`, 'success', 4000);
+                    loadGuilds();
+                    renderGuilds();
+                    updateTopBar();
+                } else {
+                    errorEl.textContent = data.message || 'Ошибка создания';
+                    errorEl.classList.add('show');
+                }
+            })
+            .catch(e => {
+                errorEl.textContent = 'Ошибка сервера';
+                errorEl.classList.add('show');
+            });
+        }
+
+        // ===== НАСТРОЙКИ =====
+        function setupTabs() {
+            document.querySelectorAll('.guild-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.guild-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const panelId = this.dataset.tab;
+                    document.querySelectorAll('.guild-panel').forEach(p => p.classList.remove('active'));
+                    const panel = document.getElementById(`panel-${panelId}`);
+                    if (panel) panel.classList.add('active');
+                    
+                    if (panelId === 'chat') {
+                        loadChat();
+                        document.getElementById('chatBadge').style.display = 'none';
+                        chatUnread = false;
+                    }
+                    if (panelId === 'members') loadMembers();
+                    if (panelId === 'stats') loadStats();
+                    if (panelId === 'tags') loadTagsPanel();
+                    if (panelId === 'ranks') loadRanksPanel();
+                    if (panelId === 'treasury') loadTreasury();
+                });
+            });
+        }
+
+        function setupSearch() {
+            document.getElementById('memberSearchInput').addEventListener('input', loadMembers);
+            document.getElementById('guildSearchInput').addEventListener('input', renderGuilds);
+        }
+
+        function setupNameCounter() {
+            document.getElementById('guildNameInput').addEventListener('input', function() {
+                document.getElementById('nameCounter').textContent = this.value.length;
+            });
+        }
+
+        function setupChatInput() {
+            document.getElementById('chatInput').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    sendChatMessage();
+                }
+            });
+        }
+
+        function sortMembers() {
+            memberSortAsc = !memberSortAsc;
+            loadMembers();
+        }
+
+        function sortGuilds() {
+            guildSortAsc = !guildSortAsc;
+            renderGuilds();
+        }
+
+        function refreshGuilds() {
+            showNotification('🔄', 'Обновление...', 'info', 1500);
+            loadGuilds();
+            renderGuilds();
+        }
+
+        // ===== ЗАКРЫТИЕ МОДАЛОК =====
+        document.getElementById('createGuildModal').addEventListener('click', function(e) {
+            if (e.target === this) closeCreateGuildModal();
+        });
+        
+        document.getElementById('inviteModal').addEventListener('click', function(e) {
+            if (e.target === this) closeInviteModal();
+        });
+        
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeCreateGuildModal();
+                closeInviteModal();
+            }
+        });
+
+        window.addEventListener('beforeunload', function() {
+            if (chatPollInterval) clearInterval(chatPollInterval);
+        });
+
+        console.log('🔥 NEO-RPG ГИЛЬДИИ 3000 — ЗАГРУЖЕНЫ!');
+        console.log('💎 Все функции готовы к использованию!');
+        console.log('👑 Удачи в создании гильдии!');
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,47 @@
+[
+  {
+    "code": "TEST",
+    "reward": [
+      {
+        "type": "vip",
+        "duration": 14
+      }
+    ],
+    "maxUses": 5,
+    "expires": null,
+    "usedBy": [
+      "user_test1"
+    ],
+    "createdAt": "2026-06-29T16:48:37.126Z"
+  },
+  {
+    "code": "TEST2",
+    "reward": [
+      {
+        "type": "item",
+        "itemId": "weapon_halbert"
+      }
+    ],
+    "maxUses": 5,
+    "expires": null,
+    "usedBy": [
+      "user_test1"
+    ],
+    "createdAt": "2026-06-29T16:50:32.783Z"
+  },
+  {
+    "code": "ILOVEGOD",
+    "reward": [
+      {
+        "type": "premium",
+        "duration": 365
+      }
+    ],
+    "maxUses": 1,
+    "expires": null,
+    "usedBy": [
+      "user_test1"
+    ],
+    "createdAt": "2026-06-30T09:13:41.602Z"
+  }
+]

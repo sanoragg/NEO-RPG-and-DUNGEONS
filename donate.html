@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEO-RPG & DUNGEONS — Донат-магазин</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ==============================================================
+           ДОНАТ-МАГАЗИН — НЕОНОВО-ЗОЛОТОЙ ДИЗАЙН
+           ============================================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #00ffcc;
+            --primary-dark: #00ccaa;
+            --secondary: #00bfff;
+            --accent-gold: #ffd700;
+            --accent-pink: #ff2d78;
+            --accent-neon: #7b61ff;
+            --accent-green: #00ff88;
+            --bg-dark: #0a0a12;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --text: #e8e8f0;
+            --text-muted: #8888aa;
+            --glass-border: rgba(255, 255, 255, 0.06);
+            --radius-main: 20px;
+            --radius-sub: 14px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(ellipse at 20% 50%, rgba(255, 215, 0, 0.03) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(123, 97, 255, 0.03) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 20%, rgba(255, 45, 120, 0.02) 0%, transparent 50%);
+        }
+
+        /* ===== АНИМИРОВАННЫЙ ФОН ===== */
+        .stars {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .shooting-star {
+            position: absolute;
+            width: 120px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            border-radius: 50%;
+            animation: shoot var(--duration) linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes shoot {
+            0% { transform: translateX(0) translateY(0) rotate(-30deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateX(-600px) translateY(300px) rotate(-30deg); opacity: 0; }
+        }
+
+        /* ===== НАВИГАЦИЯ ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 14px 40px;
+            background: rgba(10, 10, 18, 0.92);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .navbar .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .navbar .logo .logo-icon {
+            font-size: 1.6rem;
+            -webkit-text-fill-color: initial;
+            animation: pulseLogo 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseLogo {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .navbar .nav-links {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .navbar .nav-link {
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+            letter-spacing: 0.5px;
+        }
+
+        .navbar .nav-link::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 30px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            background: linear-gradient(135deg, rgba(0, 255, 204, 0.08), rgba(0, 191, 255, 0.03));
+        }
+
+        .navbar .nav-link:hover::before { opacity: 1; }
+        .navbar .nav-link:hover { color: #fff; transform: translateY(-2px); }
+
+        .navbar .nav-link.active {
+            color: var(--primary);
+            background: rgba(0, 255, 204, 0.08);
+            border: 1px solid rgba(0, 255, 204, 0.15);
+        }
+
+        .navbar .nav-link.donate-link {
+            color: var(--accent-gold);
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.02));
+            border: 1px solid rgba(255, 215, 0, 0.15);
+        }
+
+        .navbar .nav-link.donate-link:hover {
+            border-color: rgba(255, 215, 0, 0.3);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .navbar .nav-link.admin-link {
+            color: var(--accent-neon);
+            border: 1px solid rgba(123, 97, 255, 0.1);
+        }
+
+        .navbar .nav-link.admin-link:hover {
+            border-color: rgba(123, 97, 255, 0.3);
+            background: rgba(123, 97, 255, 0.05);
+            box-shadow: 0 0 30px rgba(123, 97, 255, 0.05);
+        }
+
+        .navbar .nav-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .navbar .nav-actions .user-info {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 0.85rem;
+            padding: 6px 14px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+        }
+
+        .navbar .nav-actions .user-info.show { display: flex; }
+        .navbar .nav-actions .user-info .username { color: var(--primary); font-weight: 700; }
+
+        /* ===== КНОПКИ НАВИГАЦИИ ===== */
+        .btn-nav {
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.8rem;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            letter-spacing: 0.5px;
+        }
+
+        .btn-nav-login {
+            border-color: rgba(0, 255, 204, 0.2);
+            color: var(--primary);
+        }
+
+        .btn-nav-login:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn-nav-register {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #050308;
+            border: none;
+            font-weight: 700;
+        }
+
+        .btn-nav-register:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 40px rgba(0, 255, 204, 0.2);
+        }
+
+        .btn-nav-logout {
+            border-color: rgba(255, 59, 92, 0.2);
+            color: #ff4d6d;
+        }
+
+        .btn-nav-logout:hover {
+            border-color: #ff4d6d;
+            box-shadow: 0 0 30px rgba(255, 59, 92, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* ===== ОСНОВНОЙ КОНТЕНТ ===== */
+        .donate-page {
+            position: relative;
+            z-index: 1;
+            padding: 120px 40px 60px;
+            max-width: 1300px;
+            margin: 0 auto;
+            animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .donate-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .donate-header .badge {
+            display: inline-block;
+            padding: 6px 24px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.08), rgba(255, 45, 120, 0.08));
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            color: var(--accent-gold);
+            margin-bottom: 16px;
+        }
+
+        .donate-header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.8rem;
+            font-weight: 900;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #fff 20%, var(--accent-gold) 50%, var(--accent-pink) 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 80px rgba(255, 215, 0, 0.1);
+        }
+
+        .donate-header .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 12px auto 0;
+            line-height: 1.7;
+        }
+
+        /* ===== СТАТУСЫ ПОЛЬЗОВАТЕЛЯ ===== */
+        .user-status-bar {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-main);
+            padding: 20px 30px;
+            margin-bottom: 40px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 20px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+        }
+
+        .status-item .status-icon { font-size: 1.4rem; }
+        .status-item .status-label { font-size: 0.8rem; color: var(--text-muted); }
+        .status-item .status-value { font-weight: 700; color: #fff; }
+
+        .status-item.active-vip {
+            border-color: rgba(255, 215, 0, 0.3);
+            background: rgba(255, 215, 0, 0.04);
+        }
+
+        .status-item.active-premium {
+            border-color: rgba(123, 97, 255, 0.3);
+            background: rgba(123, 97, 255, 0.04);
+        }
+
+        .status-item .vip-text { color: var(--accent-gold); }
+        .status-item .premium-text { color: var(--accent-neon); }
+
+        /* ===== КАТЕГОРИИ ===== */
+        .donate-categories {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 35px;
+        }
+
+        .cat-btn {
+            padding: 12px 30px;
+            border-radius: 50px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .cat-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.04);
+            transform: translateY(-2px);
+        }
+
+        .cat-btn.active {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.02));
+            border-color: rgba(255, 215, 0, 0.2);
+            color: var(--accent-gold);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.03);
+        }
+
+        /* ===== СЕТКА ТОВАРОВ ===== */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-main);
+            padding: 30px 28px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInCard 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeInCard {
+            from { opacity: 0; transform: scale(0.95) translateY(15px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .product-card:nth-child(1) { animation-delay: 0.04s; }
+        .product-card:nth-child(2) { animation-delay: 0.08s; }
+        .product-card:nth-child(3) { animation-delay: 0.12s; }
+        .product-card:nth-child(4) { animation-delay: 0.16s; }
+        .product-card:nth-child(5) { animation-delay: 0.20s; }
+        .product-card:nth-child(6) { animation-delay: 0.24s; }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 215, 0, 0.03) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .product-card:hover::before { opacity: 1; }
+        .product-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 215, 0, 0.15);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .product-card .product-icon {
+            font-size: 3.5rem;
+            display: block;
+            margin-bottom: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover .product-icon {
+            transform: scale(1.1) rotate(-5deg);
+        }
+
+        .product-card .product-badge {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            font-size: 0.6rem;
+            padding: 2px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .product-card .product-badge.popular {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            color: var(--accent-gold);
+        }
+
+        .product-card .product-badge.best {
+            background: rgba(255, 45, 120, 0.1);
+            border: 1px solid rgba(255, 45, 120, 0.15);
+            color: var(--accent-pink);
+        }
+
+        .product-card .product-badge.new {
+            background: rgba(0, 255, 204, 0.1);
+            border: 1px solid rgba(0, 255, 204, 0.15);
+            color: var(--primary);
+        }
+
+        .product-card .product-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .product-card .product-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 12px;
+            min-height: 40px;
+        }
+
+        .product-card .product-price {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            margin-bottom: 4px;
+        }
+
+        .product-card .product-price small {
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        .product-card .product-old-price {
+            font-size: 0.85rem;
+            color: #555;
+            text-decoration: line-through;
+            margin-bottom: 12px;
+        }
+
+        .product-card .product-bonus {
+            font-size: 0.75rem;
+            color: var(--accent-green);
+            margin-bottom: 16px;
+        }
+
+        .btn-donate-buy {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            background: linear-gradient(135deg, var(--accent-gold), #f0a500);
+            color: #050308;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-donate-buy::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #f0a500, var(--accent-gold));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .btn-donate-buy:hover:not(:disabled)::before { opacity: 1; }
+        .btn-donate-buy:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(255, 215, 0, 0.25);
+        }
+
+        .btn-donate-buy:active:not(:disabled) {
+            transform: translateY(1px) scale(0.97);
+        }
+
+        .btn-donate-buy:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-donate-buy .btn-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== ПРОМОКОДЫ ===== */
+        .promo-section {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-main);
+            padding: 30px 35px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .promo-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(0, 255, 204, 0.02) 0%, transparent 60%);
+            animation: rotateGlow 20s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotateGlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .promo-section .promo-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .promo-section .promo-subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .promo-input-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .promo-input-group input {
+            flex: 1;
+            min-width: 200px;
+            padding: 14px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.02);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: border-color 0.3s;
+        }
+
+        .promo-input-group input:focus {
+            border-color: rgba(255, 215, 0, 0.2);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.02);
+        }
+
+        .promo-input-group input::placeholder {
+            text-transform: none;
+            letter-spacing: normal;
+            color: #444;
+        }
+
+        .btn-promo {
+            padding: 14px 36px;
+            border-radius: 12px;
+            border: none;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, var(--accent-neon), #5a3fd6);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .btn-promo:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(123, 97, 255, 0.2);
+        }
+
+        .btn-promo:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .promo-result {
+            margin-top: 12px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            display: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .promo-result.success {
+            display: block;
+            border: 1px solid rgba(0, 255, 204, 0.15);
+            background: rgba(0, 255, 204, 0.03);
+            color: var(--primary);
+        }
+
+        .promo-result.error {
+            display: block;
+            border: 1px solid rgba(255, 59, 92, 0.15);
+            background: rgba(255, 59, 92, 0.03);
+            color: #ff4d6d;
+        }
+
+        .promo-result .promo-reward {
+            font-weight: 600;
+            color: var(--accent-gold);
+        }
+
+        /* ===== ПРЕДУПРЕЖДЕНИЕ ===== */
+        .donate-warning {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 215, 0, 0.02);
+            border: 1px solid rgba(255, 215, 0, 0.04);
+            border-radius: var(--radius-sub);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .donate-warning .warning-icon {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 12px 16px;
+                flex-wrap: wrap;
+                gap: 8px;
+                justify-content: center;
+            }
+            .navbar .logo { font-size: 1rem; }
+            .navbar .nav-links { gap: 4px; justify-content: center; }
+            .navbar .nav-link { font-size: 0.7rem; padding: 6px 12px; }
+            .donate-page { padding: 140px 16px 40px; }
+            .donate-header h1 { font-size: 2.2rem; }
+            .products-grid { grid-template-columns: 1fr 1fr; }
+            .product-card { padding: 22px 18px; }
+            .product-card .product-icon { font-size: 2.5rem; }
+            .user-status-bar { padding: 14px 18px; gap: 10px; }
+            .status-item { padding: 6px 14px; font-size: 0.8rem; }
+            .promo-section { padding: 22px 20px; }
+            .promo-input-group input { font-size: 0.85rem; padding: 12px 16px; }
+        }
+
+        @media (max-width: 480px) {
+            .products-grid { grid-template-columns: 1fr; }
+            .donate-header h1 { font-size: 1.8rem; }
+            .navbar .logo { font-size: 0.85rem; }
+            .navbar .logo .logo-icon { font-size: 1.1rem; }
+            .btn-nav { padding: 6px 12px; font-size: 0.7rem; }
+            .product-card .product-price { font-size: 1.2rem; }
+            .promo-input-group { flex-direction: column; }
+            .promo-input-group input { min-width: auto; }
+            .btn-promo { width: 100%; }
+            .cat-btn { padding: 8px 18px; font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ЗВЁЗДЫ НА ФОНЕ ===== -->
+    <div class="stars" id="stars"></div>
+
+    <!-- ===== НАВИГАЦИЯ ===== -->
+    <nav class="navbar" id="navbar">
+        <a href="index.html" class="logo">
+            <span class="logo-icon">🎮</span>
+            NEO-RPG & DUNGEONS
+        </a>
+        <div class="nav-links">
+            <a href="game.html" class="nav-link">⚔️ Игра</a>
+            <a href="talents.html" class="nav-link">🌟 Таланты</a>
+            <a href="inventory.html" class="nav-link">🎒 Инвентарь</a>
+            <a href="shop.html" class="nav-link">🏪 Магазин</a>
+            <a href="guilds.html" class="nav-link">🏛️ Гильдии</a>
+            <a href="prestige.html" class="nav-link">🔄 Перерождение</a>
+            <a href="donate.html" class="nav-link donate-link active">💎 Донат</a>
+        </div>
+        <div class="nav-actions" id="navActions">
+            <div class="user-info" id="userInfo">
+                <span>👤</span>
+                <span class="username" id="usernameDisplay">Игрок</span>
+                <span style="color:var(--text-muted);font-weight:400;font-size:0.75rem;" id="userLevelDisplay">Ур. 1</span>
+            </div>
+            <button class="btn-nav btn-nav-login" id="loginBtn" onclick="openModal('login')">Войти</button>
+            <button class="btn-nav btn-nav-register" id="registerBtn" onclick="openModal('register')">Регистрация</button>
+            <button class="btn-nav btn-nav-logout" id="logoutBtn" onclick="logout()" style="display:none;">Выйти</button>
+        </div>
+    </nav>
+
+    <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
+    <div class="donate-page">
+
+        <!-- ===== ШАПКА ===== -->
+        <div class="donate-header">
+            <span class="badge">✦ ПОДДЕРЖИ ПРОЕКТ ✦</span>
+            <h1>💎 Донат-магазин</h1>
+            <p class="subtitle">
+                Помоги проекту развиваться и получи эксклюзивные бонусы для своего героя!
+            </p>
+        </div>
+
+        <!-- ===== СТАТУСЫ ===== -->
+        <div class="user-status-bar" id="userStatusBar">
+            <div class="status-item" id="statusGold">
+                <span class="status-icon">🪙</span>
+                <span class="status-label">Золото:</span>
+                <span class="status-value" id="userGoldDisplay">0</span>
+            </div>
+            <div class="status-item" id="statusVip">
+                <span class="status-icon">⭐</span>
+                <span class="status-label">VIP:</span>
+                <span class="status-value" id="userVipStatus">Неактивен</span>
+            </div>
+            <div class="status-item" id="statusPremium">
+                <span class="status-icon">👑</span>
+                <span class="status-label">Премиум:</span>
+                <span class="status-value" id="userPremiumStatus">Неактивен</span>
+            </div>
+            <div class="status-item">
+                <span class="status-icon">📈</span>
+                <span class="status-label">Бонус опыта:</span>
+                <span class="status-value" id="userXpBonus">+0%</span>
+            </div>
+            <div class="status-item">
+                <span class="status-icon">💰</span>
+                <span class="status-label">Бонус золота:</span>
+                <span class="status-value" id="userGoldBonus">+0%</span>
+            </div>
+        </div>
+
+        <!-- ===== КАТЕГОРИИ ===== -->
+        <div class="donate-categories">
+            <button class="cat-btn active" data-cat="gold" onclick="switchCategory('gold', this)">🪙 Золото</button>
+            <button class="cat-btn" data-cat="status" onclick="switchCategory('status', this)">⭐ Статусы</button>
+            <button class="cat-btn" data-cat="starter" onclick="switchCategory('starter', this)">🚀 Стартер</button>
+        </div>
+
+        <!-- ===== ТОВАРЫ ===== -->
+        <div class="products-grid" id="productsGrid"></div>
+
+        <!-- ===== ПРОМОКОДЫ ===== -->
+        <div class="promo-section">
+            <div class="promo-title">🎁 Промокод</div>
+            <div class="promo-subtitle">Введи промокод и получи бонус!</div>
+            <div class="promo-input-group">
+                <input type="text" id="promoInput" placeholder="Введите промокод..." maxlength="20">
+                <button class="btn-promo" id="promoBtn" onclick="activatePromo()">🎁 Активировать</button>
+            </div>
+            <div class="promo-result" id="promoResult"></div>
+        </div>
+
+        <!-- ===== ПРЕДУПРЕЖДЕНИЕ ===== -->
+        <div class="donate-warning">
+            <span class="warning-icon">ℹ️</span>
+            Донат-магазин временно недоступен для покупок. Все функции доступны для демонстрации.
+        </div>
+
+    </div>
+
+    <script>
+	
+		// ============================================================
+		//  СТАТУСЫ ПОЛЬЗОВАТЕЛЯ (СОХРАНЕНИЕ И ЗАГРУЗКА)
+		// ============================================================
+
+		// ===== ПОЛУЧЕНИЕ СТАТУСОВ ПОЛЬЗОВАТЕЛЯ =====
+		function getUserStatuses() {
+			const user = JSON.parse(localStorage.getItem('neo_user') || 'null');
+			if (!user) return { vip: false, premium: false, vipExpiry: null, premiumExpiry: null };
+			
+			let vipExpiry = localStorage.getItem('neo_vip_expiry');
+			let premiumExpiry = localStorage.getItem('neo_premium_expiry');
+			
+			if (!vipExpiry || !premiumExpiry) {
+				try {
+					const saveData = JSON.parse(localStorage.getItem('neo_rpg_save') || '{}');
+					if (saveData.vipExpiry) vipExpiry = saveData.vipExpiry;
+					if (saveData.premiumExpiry) premiumExpiry = saveData.premiumExpiry;
+				} catch(e) {}
+			}
+			
+			return {
+				vip: vipExpiry && Date.now() < parseInt(vipExpiry),
+				premium: premiumExpiry && Date.now() < parseInt(premiumExpiry),
+				vipExpiry: vipExpiry ? parseInt(vipExpiry) : null,
+				premiumExpiry: premiumExpiry ? parseInt(premiumExpiry) : null
+			};
+		}
+
+		// ===== ПОЛУЧЕНИЕ БОНУСОВ ОТ СТАТУСОВ =====
+		function getStatusBonuses() {
+			const statuses = getUserStatuses();
+			let goldBonus = 0;
+			let xpBonus = 0;
+			if (statuses.vip) { goldBonus += 20; xpBonus += 50; }
+			if (statuses.premium) { goldBonus += 80; xpBonus += 150; }
+			return { goldBonus, xpBonus };
+		}
+
+		// Экспортируем
+		window.getUserStatuses = getUserStatuses;
+		window.getStatusBonuses = getStatusBonuses;
+
+		function setUserStatus(type, duration) {
+			const expiry = Date.now() + (duration * 86400000);
+			const key = type === 'vip' ? 'neo_vip_expiry' : 'neo_premium_expiry';
+			localStorage.setItem(key, expiry.toString());
+			
+			// Сохраняем в saveData
+			try {
+				const saveData = JSON.parse(localStorage.getItem('neo_rpg_save') || '{}');
+				if (type === 'vip') saveData.vipExpiry = expiry;
+				else saveData.premiumExpiry = expiry;
+				localStorage.setItem('neo_rpg_save', JSON.stringify(saveData));
+			} catch(e) {}
+			
+			updateUserStatus();
+		}
+        // ============================================================
+        //  ГЕНЕРАЦИЯ ЗВЁЗД
+        // ============================================================
+        function generateStars() {
+            const container = document.getElementById('stars');
+            const count = 300;
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--duration', (3 + Math.random() * 4) + 's');
+                star.style.width = (1 + Math.random() * 3) + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(star);
+            }
+            for (let i = 0; i < 4; i++) {
+                const shooting = document.createElement('div');
+                shooting.className = 'shooting-star';
+                shooting.style.top = (10 + Math.random() * 60) + '%';
+                shooting.style.left = (60 + Math.random() * 30) + '%';
+                shooting.style.setProperty('--duration', (8 + Math.random() * 10) + 's');
+                shooting.style.animationDelay = Math.random() * 15 + 's';
+                container.appendChild(shooting);
+            }
+        }
+        generateStars();
+
+        // ============================================================
+        //  ЭФФЕКТ МЫШИ
+        // ============================================================
+        document.querySelectorAll('.product-card').forEach(el => {
+            el.addEventListener('mousemove', function(e) {
+                const rect = this.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const y = ((e.clientY - rect.top) / rect.height) * 100;
+                this.style.setProperty('--mouse-x', x + '%');
+                this.style.setProperty('--mouse-y', y + '%');
+            });
+        });
+
+        // ============================================================
+        //  ДАННЫЕ ТОВАРОВ
+        // ============================================================
+        const products = {
+            gold: [
+                { id: 'gold_1', name: 'Маленький мешочек', desc: '500 золота для старта', price: '50 ₽', icon: '🪙', value: 500, badge: 'new' },
+                { id: 'gold_2', name: 'Средний мешочек', desc: '2 000 золота для приключений', price: '150 ₽', icon: '💰', value: 2000, badge: '' },
+                { id: 'gold_3', name: 'Большой мешочек', desc: '5 000 золота для героя', price: '300 ₽', icon: '💎', value: 5000, badge: 'popular' },
+                { id: 'gold_4', name: 'Королевский сундук', desc: '15 000 золота для легенды', price: '700 ₽', icon: '👑', value: 15000, badge: 'best' },
+                { id: 'gold_5', name: 'Сокровищница', desc: '50 000 золота для бога', price: '2000 ₽', icon: '🏆', value: 50000, badge: '' },
+                { id: 'gold_6', name: 'Бесконечный запас', desc: '200 000 золота для бессмертных', price: '6000 ₽', icon: '🌟', value: 200000, badge: '' }
+            ],
+            status: [
+                { id: 'vip_1', name: 'VIP Статус', desc: '+20% золота и +50% опыта на 7 дней', price: '200 ₽', icon: '⭐', duration: '7 дней', badge: 'popular' },
+                { id: 'vip_2', name: 'VIP Статус', desc: '+20% золота и +50% опыта на 30 дней', price: '600 ₽', icon: '⭐', duration: '30 дней', badge: '' },
+                { id: 'vip_3', name: 'VIP Статус', desc: '+20% золота и +50% опыта на 90 дней', price: '1500 ₽', icon: '⭐', duration: '90 дней', badge: 'best' },
+                { id: 'premium_1', name: 'Премиум Статус', desc: '+80% золота и +150% опыта на 7 дней', price: '500 ₽', icon: '👑', duration: '7 дней', badge: 'new' },
+                { id: 'premium_2', name: 'Премиум Статус', desc: '+80% золота и +150% опыта на 30 дней', price: '1500 ₽', icon: '👑', duration: '30 дней', badge: '' },
+                { id: 'premium_3', name: 'Премиум Статус', desc: '+80% золота и +150% опыта на 90 дней', price: '4000 ₽', icon: '👑', duration: '90 дней', badge: 'popular' }
+            ],
+            starter: [
+                { id: 'starter_1', name: 'Стартер Новичка', desc: '+15 уровней, 14 очков талантов и 20 000 золота', price: '350 ₽', icon: '🚀', value: '15 уровней + 20 000🪙', badge: 'best' }
+            ]
+        };
+
+        let currentCategory = 'gold';
+
+        // ============================================================
+        //  ПЕРЕКЛЮЧЕНИЕ КАТЕГОРИЙ
+        // ============================================================
+        function switchCategory(cat, btn) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderProducts(cat);
+        }
+
+        // ============================================================
+        //  ОТОБРАЖЕНИЕ ТОВАРОВ
+        // ============================================================
+        function renderProducts(category) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+
+            const items = products[category] || [];
+            items.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.style.animationDelay = (0.04 * (index + 1)) + 's';
+
+                let badgeHtml = '';
+                if (item.badge === 'popular') badgeHtml = `<span class="product-badge popular">🔥 Популярное</span>`;
+                else if (item.badge === 'best') badgeHtml = `<span class="product-badge best">⭐ Лучшее</span>`;
+                else if (item.badge === 'new') badgeHtml = `<span class="product-badge new">✨ Новое</span>`;
+
+                let extraHtml = '';
+                if (item.duration) {
+                    extraHtml = `<div class="product-bonus">⏱️ ${item.duration}</div>`;
+                }
+                if (item.value && category === 'gold') {
+                    extraHtml = `<div class="product-bonus">🪙 ${item.value.toLocaleString()} золота</div>`;
+                }
+                if (item.value && category === 'starter') {
+                    extraHtml = `<div class="product-bonus">${item.value}</div>`;
+                }
+
+                card.innerHTML = `
+                    ${badgeHtml}
+                    <span class="product-icon">${item.icon}</span>
+                    <div class="product-name">${item.name}</div>
+                    <div class="product-desc">${item.desc}</div>
+                    ${extraHtml}
+                    <div class="product-price">${item.price} <small>₽</small></div>
+                    <button class="btn-donate-buy" onclick="buyProduct('${item.id}')">
+                        <span class="btn-text">💎 Приобрести</span>
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ============================================================
+        //  ПОКУПКА (ЗАГЛУШКА)
+        // ============================================================
+        function buyProduct(productId) {
+            // Ищем товар во всех категориях
+            let product = null;
+            let category = '';
+            for (let cat in products) {
+                const found = products[cat].find(p => p.id === productId);
+                if (found) { product = found; category = cat; break; }
+            }
+
+            if (!product) return;
+
+            // Заглушка
+            showNotification(
+                '⛔ Донат временно недоступен',
+                'Покупка "' + product.name + '" временно приостановлена. Следите за обновлениями!',
+                'warning'
+            );
+        }
+
+        // ============================================================
+        //  ПРОМОКОДЫ
+        // ============================================================
+        async function activatePromo() {
+			const input = document.getElementById('promoInput');
+			const code = input.value.trim().toUpperCase();
+			const resultDiv = document.getElementById('promoResult');
+			const btn = document.getElementById('promoBtn');
+
+			if (!code) {
+				resultDiv.className = 'promo-result error';
+				resultDiv.textContent = '❌ Введите промокод';
+				resultDiv.style.display = 'block';
+				return;
+			}
+
+			btn.disabled = true;
+			resultDiv.style.display = 'block';
+
+			try {
+				const response = await fetch('/api/promo/activate', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ code, username: getCurrentUser() })
+				});
+
+				const data = await response.json();
+
+				if (data.success) {
+					// Обновляем статусы если были активированы
+					if (data.statuses) {
+						if (data.statuses.vip) {
+							setUserStatus('vip', data.statuses.vip);
+						}
+						if (data.statuses.premium) {
+							setUserStatus('premium', data.statuses.premium);
+						}
+					}
+					
+					resultDiv.className = 'promo-result success';
+					resultDiv.innerHTML = `
+						✅ Промокод активирован!<br>
+						<span class="promo-reward">${data.reward}</span>
+					`;
+					input.value = '';
+					updateUserStatus();
+					// Обновляем золото в статус-баре
+					const saveData = JSON.parse(localStorage.getItem('neo_rpg_save') || '{}');
+					document.getElementById('userGoldDisplay').textContent = (saveData.gold || 0).toLocaleString();
+				} else {
+					resultDiv.className = 'promo-result error';
+					resultDiv.textContent = '❌ ' + (data.message || 'Неверный промокод');
+				}
+			} catch (e) {
+				resultDiv.className = 'promo-result error';
+				resultDiv.textContent = '❌ Ошибка сервера';
+			}
+
+			btn.disabled = false;
+
+			setTimeout(() => {
+				resultDiv.style.display = 'none';
+			}, 5000);
+		}
+
+        function getCurrentUser() {
+            const user = JSON.parse(localStorage.getItem('neo_user') || 'null');
+            return user ? user.username : null;
+        }
+
+        // ============================================================
+        //  ОБНОВЛЕНИЕ СТАТУСОВ
+        // ============================================================
+        function updateUserStatus() {
+			const user = JSON.parse(localStorage.getItem('neo_user') || 'null');
+			if (!user) {
+				// Если пользователь не залогинен, показываем заглушки
+				document.getElementById('userGoldDisplay').textContent = '0';
+				document.getElementById('userVipStatus').textContent = 'Неактивен';
+				document.getElementById('userPremiumStatus').textContent = 'Неактивен';
+				document.getElementById('userGoldBonus').textContent = '+0%';
+				document.getElementById('userXpBonus').textContent = '+0%';
+				return;
+			}
+
+			// Загружаем данные
+			const saveData = JSON.parse(localStorage.getItem('neo_rpg_save') || '{}');
+			
+			// Золото
+			document.getElementById('userGoldDisplay').textContent = (saveData.gold || 0).toLocaleString();
+
+			// Проверяем статусы
+			const statuses = getUserStatuses();
+			
+			// VIP статус
+			const vipEl = document.getElementById('userVipStatus');
+			if (statuses.vip) {
+				const remaining = Math.floor((statuses.vipExpiry - Date.now()) / 86400000);
+				vipEl.textContent = `Активен (${remaining}д)`;
+				vipEl.className = 'status-value vip-text';
+				document.getElementById('statusVip').className = 'status-item active-vip';
+			} else {
+				vipEl.textContent = 'Неактивен';
+				vipEl.className = 'status-value';
+				document.getElementById('statusVip').className = 'status-item';
+			}
+
+			// Премиум статус
+			const premiumEl = document.getElementById('userPremiumStatus');
+			if (statuses.premium) {
+				const remaining = Math.floor((statuses.premiumExpiry - Date.now()) / 86400000);
+				premiumEl.textContent = `Активен (${remaining}д)`;
+				premiumEl.className = 'status-value premium-text';
+				document.getElementById('statusPremium').className = 'status-item active-premium';
+			} else {
+				premiumEl.textContent = 'Неактивен';
+				premiumEl.className = 'status-value';
+				document.getElementById('statusPremium').className = 'status-item';
+			}
+
+			// Бонусы
+			let goldBonus = 0;
+			let xpBonus = 0;
+			if (statuses.vip) { goldBonus += 20; xpBonus += 50; }
+			if (statuses.premium) { goldBonus += 80; xpBonus += 150; }
+
+			document.getElementById('userGoldBonus').textContent = `+${goldBonus}%`;
+			document.getElementById('userXpBonus').textContent = `+${xpBonus}%`;
+		}
+
+        // ============================================================
+        //  ПОЛЬЗОВАТЕЛЬ
+        // ============================================================
+        function updateUI(user) {
+            const loginBtn = document.getElementById('loginBtn');
+            const registerBtn = document.getElementById('registerBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const userInfo = document.getElementById('userInfo');
+            const usernameDisplay = document.getElementById('usernameDisplay');
+            const userLevelDisplay = document.getElementById('userLevelDisplay');
+
+            if (user) {
+                loginBtn.style.display = 'none';
+                registerBtn.style.display = 'none';
+                logoutBtn.style.display = 'inline-block';
+                userInfo.classList.add('show');
+                usernameDisplay.textContent = user.username;
+
+                let level = 1;
+                const saveData = localStorage.getItem('neo_rpg_save');
+                if (saveData) {
+                    try {
+                        const parsed = JSON.parse(saveData);
+                        if (parsed && parsed.level) level = parsed.level;
+                    } catch(e) {}
+                }
+                userLevelDisplay.textContent = `Ур. ${level}`;
+                updateUserStatus();
+            } else {
+                loginBtn.style.display = 'inline-block';
+                registerBtn.style.display = 'inline-block';
+                logoutBtn.style.display = 'none';
+                userInfo.classList.remove('show');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('neo_user');
+            updateUI(null);
+            showNotification('👋 До встречи!', 'Вы вышли из аккаунта', 'info');
+        }
+
+        function showNotification(title, text, type = 'info') {
+            const container = document.getElementById('notif-container') || (() => {
+                const c = document.createElement('div');
+                c.id = 'notif-container';
+                c.style.cssText = `
+                    position: fixed; bottom: 30px; right: 30px; z-index: 99999;
+                    display: flex; flex-direction: column; gap: 12px; max-width: 420px;
+                    pointer-events: none;
+                `;
+                document.body.appendChild(c);
+                return c;
+            })();
+
+            const colors = {
+                success: { border: 'rgba(0,255,204,0.2)', icon: '✅' },
+                error: { border: 'rgba(255,59,92,0.2)', icon: '❌' },
+                warning: { border: 'rgba(255,215,0,0.2)', icon: '⚠️' },
+                info: { border: 'rgba(123,97,255,0.2)', icon: 'ℹ️' }
+            };
+
+            const style = colors[type] || colors.info;
+            const notif = document.createElement('div');
+            notif.style.cssText = `
+                pointer-events: auto;
+                background: rgba(13,9,24,0.92);
+                backdrop-filter: blur(20px);
+                border: 1px solid ${style.border};
+                border-radius: 14px;
+                padding: 16px 20px;
+                display: flex;
+                align-items: flex-start;
+                gap: 14px;
+                animation: notifSlideIn 0.4s cubic-bezier(0.16,1,0.3,1) forwards;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+                min-width: 280px;
+            `;
+            notif.innerHTML = `
+                <span style="font-size:1.4rem;">${style.icon}</span>
+                <div style="flex:1;">
+                    <div style="font-weight:700;font-size:0.95rem;color:#fff;">${title}</div>
+                    <div style="font-size:0.85rem;color:var(--text-muted);line-height:1.4;">${text}</div>
+                </div>
+                <button onclick="this.closest('div').remove()" style="background:none;border:none;color:var(--text-muted);font-size:1.2rem;cursor:pointer;">✕</button>
+            `;
+            container.appendChild(notif);
+
+            setTimeout(() => {
+                if (notif.parentNode) {
+                    notif.style.animation = 'notifSlideOut 0.35s ease forwards';
+                    setTimeout(() => notif.remove(), 400);
+                }
+            }, 5000);
+        }
+
+        // Добавляем анимации
+        const styleSheet = document.createElement('style');
+        styleSheet.textContent = `
+            @keyframes notifSlideIn {
+                from { opacity: 0; transform: translateX(60px) scale(0.95); }
+                to { opacity: 1; transform: translateX(0) scale(1); }
+            }
+            @keyframes notifSlideOut {
+                from { opacity: 1; transform: translateX(0) scale(1); }
+                to { opacity: 0; transform: translateX(60px) scale(0.95); }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+
+        // ============================================================
+        //  ЗАПУСК
+        // ============================================================
+        window.onload = function() {
+            const savedUser = localStorage.getItem('neo_user');
+            if (savedUser) {
+                try { updateUI(JSON.parse(savedUser)); } catch(e) { updateUI(null); }
+            } else {
+                updateUI(null);
+            }
+            renderProducts('gold');
+        };
+
+        // Модалки для логина/регистрации (заглушки)
+        function openModal(type) {
+            showNotification('🔐', 'Войдите в аккаунт через главную страницу', 'info');
+        }
+
+        // Промокод по Enter
+        document.getElementById('promoInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') activatePromo();
+        });
+    </script>
+
+</body>
+</html>

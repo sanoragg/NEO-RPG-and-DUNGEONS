@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Neo-Pixel RPG: Inventory</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .inventory-page {
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .inventory-layout {
+            display: flex;
+            gap: 25px;
+            align-items: flex-start;
+        }
+
+        .equipment-slots {
+            width: 260px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: var(--radius-sub);
+            border: 1px solid var(--glass-border);
+            flex-shrink: 0;
+            position: sticky;
+            top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .equipment-slots:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .equipment-slots .slot-title {
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--glass-border);
+            margin-bottom: 5px;
+        }
+
+        .eq-slot {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+            overflow: hidden;
+            min-height: 44px;
+        }
+
+        .eq-slot::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(0, 255, 204, 0.03), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .eq-slot:hover::before {
+            opacity: 1;
+        }
+
+        .eq-slot:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateX(3px);
+        }
+
+        .eq-slot .slot-label {
+            color: var(--text-muted);
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+            flex-shrink: 0;
+        }
+
+        .eq-slot .slot-item {
+            color: var(--accent-neon);
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 0 15px rgba(0, 255, 204, 0.15);
+        }
+
+        .eq-slot .slot-empty {
+            color: #555;
+            font-weight: 400;
+            position: relative;
+            z-index: 1;
+        }
+
+        .eq-slot .slot-item .sharpen-badge {
+            font-size: 0.7rem;
+            color: var(--accent-color);
+            background: rgba(255, 215, 0, 0.1);
+            padding: 0 6px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            margin-left: 4px;
+        }
+
+        .eq-slot.equipped-slot {
+            border-color: rgba(0, 255, 204, 0.3);
+            background: rgba(0, 255, 204, 0.03);
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.05), inset 0 0 15px rgba(0, 255, 204, 0.02);
+        }
+
+        .eq-slot.equipped-slot .slot-item {
+            color: #fff;
+        }
+
+        /* ----- СЛОТЫ ПИТОМЦЕВ ----- */
+        .pet-slots-section {
+            margin-top: 10px;
+            border-top: 2px solid var(--glass-border);
+            padding-top: 12px;
+        }
+
+        .pet-slots-section .pet-slot-title {
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            color: var(--soul-color);
+            margin-bottom: 8px;
+        }
+
+        .pet-slot {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+            overflow: hidden;
+            min-height: 44px;
+        }
+
+        .pet-slot::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(0, 191, 255, 0.03), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .pet-slot:hover::before {
+            opacity: 1;
+        }
+
+        .pet-slot:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateX(3px);
+        }
+
+        .pet-slot .slot-label {
+            color: var(--text-muted);
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+            font-size: 0.75rem;
+        }
+
+        .pet-slot .slot-item {
+            color: var(--accent-neon);
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 0 15px rgba(0, 255, 204, 0.15);
+        }
+
+        .pet-slot .slot-empty {
+            color: #555;
+            font-weight: 400;
+            position: relative;
+            z-index: 1;
+        }
+
+        .pet-slot .pet-rarity {
+            font-size: 0.55rem;
+            padding: 1px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-left: 6px;
+        }
+
+        .pet-rarity-common { background: rgba(170, 170, 170, 0.15); color: #aaa; border: 1px solid rgba(170, 170, 170, 0.1); }
+        .pet-rarity-rare { background: rgba(77, 184, 255, 0.15); color: #4db8ff; border: 1px solid rgba(77, 184, 255, 0.1); }
+        .pet-rarity-legendary { background: rgba(255, 215, 0, 0.15); color: #ffd700; border: 1px solid rgba(255, 215, 0, 0.1); }
+
+        .pet-slot.filled-slot {
+            border-color: rgba(0, 191, 255, 0.2);
+            background: rgba(0, 191, 255, 0.02);
+        }
+
+        .pet-remove-btn {
+            background: none;
+            border: none;
+            color: #555;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            padding: 0 4px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .pet-remove-btn:hover {
+            color: #ffd700;
+            transform: scale(1.2);
+        }
+
+        .pet-slot .pet-bonus-info {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        /* ----- ОСТАЛЬНОЕ ----- */
+        .inventory-grid-wrapper {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .inventory-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 0 4px;
+        }
+
+        .inventory-header .inv-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .inventory-header .inv-count {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.03);
+            padding: 4px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .grid-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .empty-inventory {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px dashed var(--glass-border);
+            border-radius: var(--radius-sub);
+        }
+
+        .empty-inventory .empty-icon {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+        .empty-inventory .empty-text {
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        /* ===== КАРТОЧКА ПИТОМЦА В ИНВЕНТАРЕ ===== */
+        .item-card.pet-card {
+            border-color: rgba(0, 191, 255, 0.1);
+            background: rgba(0, 191, 255, 0.02);
+            min-height: 110px;
+        }
+
+        .item-card.pet-card:hover {
+            border-color: rgba(0, 191, 255, 0.25);
+            background: rgba(0, 191, 255, 0.04);
+        }
+
+        .item-card.pet-card .pet-emoji-big {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .item-card.pet-card .pet-rarity-badge {
+            font-size: 0.55rem;
+            padding: 1px 10px;
+            border-radius: 4px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .item-card.pet-card .pet-bonus-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .btn-summon {
+            border-color: rgba(0, 191, 255, 0.2);
+            color: var(--soul-color);
+        }
+
+        .btn-summon::before {
+            background: linear-gradient(135deg, rgba(0, 191, 255, 0.12), rgba(0, 255, 204, 0.05));
+        }
+
+        .btn-summon:hover:not(:disabled)::before {
+            opacity: 1;
+        }
+
+        .btn-summon:hover:not(:disabled) {
+            border-color: var(--soul-color);
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.1);
+            transform: translateY(-2px);
+            color: #050308;
+        }
+
+        .btn-summon:active:not(:disabled) {
+            transform: translateY(0px);
+        }
+
+        .btn-summon:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* ===== ОБЫЧНЫЕ КАРТОЧКИ ПРЕДМЕТОВ ===== */
+        .item-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sub);
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 130px;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .item-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(0, 255, 204, 0.04) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .item-card:hover::before {
+            opacity: 1;
+        }
+
+        .item-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .item-card.equipped {
+            border-color: var(--accent-neon);
+            background: rgba(0, 255, 204, 0.03);
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.08), inset 0 0 15px rgba(0, 255, 204, 0.03);
+        }
+
+        .item-card.equipped::after {
+            content: '⚡ ЭКИПИРОВАНО';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 0.55rem;
+            color: var(--accent-neon);
+            background: rgba(0, 255, 204, 0.1);
+            padding: 2px 10px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 255, 204, 0.15);
+            letter-spacing: 0.5px;
+            font-weight: 700;
+        }
+
+        .item-card .item-info {
+            position: relative;
+            z-index: 1;
+            margin-bottom: 10px;
+        }
+
+        .item-card .item-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .item-card .item-title .sharpen-level {
+            font-size: 0.7rem;
+            color: var(--accent-color);
+            background: rgba(255, 215, 0, 0.1);
+            padding: 0 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 215, 0, 0.15);
+        }
+
+        .item-card .item-stats {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .item-card .item-stats .stat-value {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .item-card .item-stats .stat-atk { color: #ff9f43; }
+        .item-card .item-stats .stat-hp { color: #ff4d4d; }
+
+        .item-card .item-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+            position: relative;
+            z-index: 1;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            flex: 1;
+            min-width: 70px;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.03);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .btn-action::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .btn-equip {
+            border-color: rgba(0, 255, 204, 0.2);
+            color: var(--accent-neon);
+        }
+
+        .btn-equip::before {
+            background: linear-gradient(135deg, rgba(0, 255, 204, 0.12), rgba(0, 242, 254, 0.05));
+        }
+
+        .btn-equip:hover:not(:disabled)::before {
+            opacity: 1;
+        }
+
+        .btn-equip:hover:not(:disabled) {
+            border-color: var(--accent-neon);
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn-equip:active:not(:disabled) {
+            transform: translateY(0px);
+        }
+
+        .btn-equip.equipped-btn {
+            border-color: rgba(255, 59, 92, 0.2);
+            color: #ff4d6d;
+        }
+
+        .btn-equip.equipped-btn::before {
+            background: linear-gradient(135deg, rgba(255, 59, 92, 0.12), rgba(255, 59, 92, 0.05));
+        }
+
+        .btn-equip.equipped-btn:hover:not(:disabled) {
+            border-color: #ff4d6d;
+            box-shadow: 0 0 20px rgba(255, 59, 92, 0.1);
+        }
+
+        .btn-forge {
+            border-color: rgba(255, 215, 0, 0.15);
+            color: var(--accent-color);
+            min-width: 80px;
+        }
+
+        .btn-forge::before {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.03));
+        }
+
+        .btn-forge:hover:not(:disabled)::before {
+            opacity: 1;
+        }
+
+        .btn-forge:hover:not(:disabled) {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn-forge:active:not(:disabled) {
+            transform: translateY(0px);
+        }
+
+        .btn-action:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        @media (max-width: 1024px) {
+            .inventory-layout {
+                flex-direction: column;
+            }
+            .equipment-slots {
+                width: 100%;
+                position: static;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 8px;
+                padding: 15px;
+            }
+            .equipment-slots .slot-title {
+                width: 100%;
+                margin-bottom: 0;
+            }
+            .eq-slot {
+                flex: 1;
+                min-width: 120px;
+                font-size: 0.75rem;
+                padding: 10px 14px;
+            }
+            .pet-slots-section {
+                width: 100%;
+                margin-top: 8px;
+                border-top: 2px solid var(--glass-border);
+                padding-top: 10px;
+            }
+            .pet-slot {
+                flex: 1;
+                min-width: 120px;
+                font-size: 0.7rem;
+                padding: 8px 12px;
+            }
+            .pet-slots-row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .grid-display {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .eq-slot {
+                min-width: 100px;
+                font-size: 0.7rem;
+                padding: 8px 12px;
+            }
+            .pet-slot {
+                min-width: 100px;
+                font-size: 0.65rem;
+                padding: 6px 10px;
+            }
+            .grid-display {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 10px;
+            }
+            .item-card {
+                padding: 14px;
+                min-height: 110px;
+            }
+            .item-card .item-title {
+                font-size: 0.85rem;
+            }
+            .btn-action {
+                font-size: 0.7rem;
+                padding: 6px 10px;
+                min-width: 60px;
+            }
+            .item-card.equipped::after {
+                font-size: 0.5rem;
+                padding: 1px 8px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .equipment-slots {
+                padding: 12px;
+                gap: 6px;
+            }
+            .eq-slot {
+                min-width: 80px;
+                font-size: 0.65rem;
+                padding: 6px 10px;
+            }
+            .pet-slot {
+                min-width: 80px;
+                font-size: 0.6rem;
+                padding: 5px 8px;
+            }
+            .grid-display {
+                grid-template-columns: 1fr;
+            }
+            .item-card .item-actions {
+                flex-direction: column;
+            }
+            .btn-action {
+                width: 100%;
+            }
+        }
+
+        .item-card {
+            animation: fadeInCard 0.4s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeInCard {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .item-card:nth-child(1) { animation-delay: 0.03s; }
+        .item-card:nth-child(2) { animation-delay: 0.06s; }
+        .item-card:nth-child(3) { animation-delay: 0.09s; }
+        .item-card:nth-child(4) { animation-delay: 0.12s; }
+        .item-card:nth-child(5) { animation-delay: 0.15s; }
+        .item-card:nth-child(6) { animation-delay: 0.18s; }
+        .item-card:nth-child(7) { animation-delay: 0.21s; }
+        .item-card:nth-child(8) { animation-delay: 0.24s; }
+        .item-card:nth-child(9) { animation-delay: 0.27s; }
+        .item-card:nth-child(10) { animation-delay: 0.30s; }
+    </style>
+</head>
+<body>
+<div id="game-container">
+    <div class="tabs">
+		<button class="tab-btn" onclick="navigateTo('game.html')">Приключение</button>
+		<button class="tab-btn" onclick="navigateTo('talents.html')">Таланты</button>
+		<button class="tab-btn" onclick="navigateTo('inventory.html')">Инвентарь</button>
+		<button class="tab-btn" onclick="navigateTo('shop.html')">Магазин</button>
+		<button class="tab-btn" onclick="navigateTo('guilds.html')" style="color: var(--accent-gold);">Гильдии</button>
+		<button class="tab-btn" onclick="navigateTo('prestige.html')">Перерождение</button>
+		<button class="tab-btn" onclick="navigateTo('donate.html')">💎 Донат</button>
+	</div>
+
+    <div class="top-bar">
+        <div>
+            <span style="font-weight:600;">Уровень: <span id="hero-level">1</span></span>
+            <div class="xp-container">
+                <div class="xp-bar" id="hero-xp-bar"></div>
+            </div>
+        </div>
+        <div class="currency-display coin">🪙 <span id="gold-display">50</span></div>
+        <div class="currency-display soul">✨ <span id="souls-display">0</span></div>
+    </div>
+
+    <div class="inventory-page">
+        <div class="inventory-layout">
+            <!-- ЛЕВАЯ ПАНЕЛЬ: слоты экипировки и питомцев -->
+            <div class="equipment-slots">
+                <div class="slot-title">⚡ Экипировка</div>
+                
+                <div class="eq-slot" id="slot-weapon">
+                    <span class="slot-label">🗡️ Оружие</span>
+                    <span class="slot-empty">Пусто</span>
+                </div>
+                <div class="eq-slot" id="slot-body">
+                    <span class="slot-label">🛡️ Нагрудник</span>
+                    <span class="slot-empty">Пусто</span>
+                </div>
+                <div class="eq-slot" id="slot-legs">
+                    <span class="slot-label">👖 Поножи</span>
+                    <span class="slot-empty">Пусто</span>
+                </div>
+                <div class="eq-slot" id="slot-boots">
+                    <span class="slot-label">👢 Ботинки</span>
+                    <span class="slot-empty">Пусто</span>
+                </div>
+                <div class="eq-slot" id="slot-helm">
+                    <span class="slot-label">⛑️ Шлем</span>
+                    <span class="slot-empty">Пусто</span>
+                </div>
+                <div class="eq-slot" id="slot-ring">
+                    <span class="slot-label">💍 Кольцо</span>
+                    <span class="slot-empty">Пусто</span>
+                </div>
+                <div class="eq-slot" id="slot-artifact">
+                    <span class="slot-label">🔮 Артефакт</span>
+                    <span class="slot-empty">Пусто</span>
+                </div>
+
+                <!-- Питомцы -->
+                <div class="pet-slots-section">
+                    <div class="pet-slot-title">🐾 Активные спутники</div>
+                    <div class="pet-slots-row" id="pet-slots-container">
+                        <div class="pet-slot" id="pet-slot-0">
+                            <span class="slot-label">🐾 Слот 1</span>
+                            <span class="slot-empty">Пусто</span>
+                        </div>
+                        <div class="pet-slot" id="pet-slot-1">
+                            <span class="slot-label">🐾 Слот 2</span>
+                            <span class="slot-empty">Пусто</span>
+                        </div>
+                        <div class="pet-slot" id="pet-slot-2">
+                            <span class="slot-label">🐾 Слот 3</span>
+                            <span class="slot-empty">Пусто</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ПРАВАЯ ЧАСТЬ: список инвентаря -->
+            <div class="inventory-grid-wrapper">
+                <div class="inventory-header">
+                    <span class="inv-title">🎒 Инвентарь</span>
+                    <span class="inv-count" id="inventory-count">0 предметов</span>
+                </div>
+                <div class="grid-display" id="inventory-items"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="core.js"></script>
+<script>
+    window.onload = async function() {
+        await loadGame(true);   // Всегда синхронизируем с сервером
+        updateTopBar();
+        renderInventory();
+    };
+
+    function renderInventory() {
+        const grid = document.getElementById('inventory-items');
+        grid.innerHTML = '';
+        
+        document.getElementById('inventory-count').textContent = `${state.inventory.length} предметов`;
+
+        // Рендерим слоты питомцев
+        renderPetSlots();
+
+        // Рендерим слоты экипировки
+        renderEquipmentSlots();
+
+        // Если инвентарь пуст
+        if (state.inventory.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-inventory">
+                    <span class="empty-icon">📦</span>
+                    <div class="empty-text">Инвентарь пуст</div>
+                    <div style="font-size:0.8rem; color:#555; margin-top:8px;">Приобретите предметы в магазине</div>
+                </div>
+            `;
+            return;
+        }
+
+        // Рендерим предметы из инвентаря
+        state.inventory.forEach((item) => {
+            if (item.isPet) {
+                renderPetItem(grid, item);
+                return;
+            }
+
+            // Обычные предметы
+            let isEquipped = state.equipment[item.slot] && state.equipment[item.slot].invId === item.invId;
+            let currentSharpen = item.sharpen || 0;
+            let displayStat = Math.round(item.stat * (1 + currentSharpen * 0.25));
+            let cost = Math.round((item.isBossItem ? 150 : 25) * Math.pow(1.8, currentSharpen));
+            
+            let statClass = item.statType === 'atk' ? 'stat-atk' : 'stat-hp';
+			let statIcon = item.statType === 'atk' ? '⚔️' : '❤️';
+			let statLabel = item.statType === 'atk' ? 'Атака' : 'HP';
+
+            let card = document.createElement('div');
+            card.className = `item-card ${isEquipped ? 'equipped' : ''}`;
+            
+            card.innerHTML = `
+                <div class="item-info">
+                    <div class="item-title">
+                        ${item.name}
+                        ${currentSharpen > 0 ? `<span class="sharpen-level">+${currentSharpen}</span>` : ''}
+                    </div>
+                    <div class="item-stats">
+                        ${statIcon} <span class="stat-value ${statClass}">+${displayStat}</span> ${statLabel}
+                        ${item.isBossItem ? ' <span style="color:var(--accent-color);font-size:0.7rem;">👑 УНИК</span>' : ''}
+                    </div>
+                </div>
+                <div class="item-actions">
+                    <button class="btn-action btn-equip ${isEquipped ? 'equipped-btn' : ''}" onclick="equipItem('${item.invId}')">
+                        ${isEquipped ? '✕ Снять' : '⬆ Надеть'}
+                    </button>
+                    <button class="btn-action btn-forge" onclick="sharpenItem('${item.invId}')" ${currentSharpen >= 10 ? 'disabled' : ''}>
+                        🔨 ${cost}🪙
+                    </button>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    // ===== РЕНДЕР СЛОТОВ ЭКИПИРОВКИ (ПОЛНОСТЬЮ ПЕРЕСОЗДАЁТ СОДЕРЖИМОЕ) =====
+    function renderEquipmentSlots() {
+        const slotLabels = {
+            weapon: '🗡️ Оружие',
+            body: '🛡️ Нагрудник',
+            legs: '👖 Поножи',
+            boots: '👢 Ботинки',
+            helm: '⛑️ Шлем',
+            ring: '💍 Кольцо',
+            artifact: '🔮 Артефакт'
+        };
+
+        for (let s in state.equipment) {
+            let el = document.getElementById(`slot-${s}`);
+            if (!el) continue;
+            let it = state.equipment[s];
+
+            // Очищаем всё содержимое слота
+            el.innerHTML = '';
+
+            // Создаём метку
+            const label = document.createElement('span');
+            label.className = 'slot-label';
+            label.textContent = slotLabels[s] || s;
+            el.appendChild(label);
+
+            // Создаём содержимое в зависимости от наличия предмета
+            if (it) {
+                const itemSpan = document.createElement('span');
+                itemSpan.className = 'slot-item';
+                itemSpan.innerHTML = `${it.name} ${it.sharpen > 0 ? `<span class="sharpen-badge">+${it.sharpen}</span>` : ''}`;
+                el.appendChild(itemSpan);
+                el.classList.add('equipped-slot');
+            } else {
+                const emptySpan = document.createElement('span');
+                emptySpan.className = 'slot-empty';
+                emptySpan.textContent = 'Пусто';
+                el.appendChild(emptySpan);
+                el.classList.remove('equipped-slot');
+            }
+        }
+    }
+
+    // ===== РЕНДЕР КАРТОЧКИ ПИТОМЦА В ИНВЕНТАРЕ =====
+    function renderPetItem(grid, pet) {
+        let rarityClass = 'pet-rarity-common';
+        let rarityLabel = 'Обычный';
+        if (pet.rarity === 'rare') { 
+            rarityClass = 'pet-rarity-rare'; 
+            rarityLabel = 'Редкий';
+        }
+        if (pet.rarity === 'legendary') { 
+            rarityClass = 'pet-rarity-legendary'; 
+            rarityLabel = 'Легендарный';
+        }
+
+        const isActive = state.activePets && state.activePets.some(p => p.id === pet.id);
+
+        let card = document.createElement('div');
+        card.className = `item-card pet-card ${isActive ? 'equipped' : ''}`;
+        card.innerHTML = `
+            <div class="item-info">
+                <span class="pet-emoji-big">${pet.emoji}</span>
+                <div class="item-title">
+                    ${pet.name}
+                    <span class="pet-rarity-badge ${rarityClass}">${rarityLabel}</span>
+                    ${isActive ? ' <span style="color:var(--accent-neon);font-size:0.6rem;">⚡ АКТИВЕН</span>' : ''}
+                </div>
+                <div class="pet-bonus-text">✨ ${pet.bonus}</div>
+            </div>
+            <div class="item-actions">
+                <button class="btn-action btn-summon" onclick="summonPet('${pet.id}')" ${isActive || (state.activePets && state.activePets.length >= 3) ? 'disabled' : ''}>
+                    ${isActive ? '✅ В бою' : state.activePets && state.activePets.length >= 3 ? '🔒 Слоты заняты' : '🐾 Призвать'}
+                </button>
+                <button class="btn-action btn-equip equipped-btn" onclick="releasePet('${pet.id}')" style="color:#ff4d6d; border-color:rgba(255,59,92,0.2);">
+                    ✕ Отпустить
+                </button>
+            </div>
+        `;
+        grid.appendChild(card);
+    }
+
+    // ===== РЕНДЕР СЛОТОВ ПИТОМЦЕВ =====
+    function renderPetSlots() {
+        const slots = ['pet-slot-0', 'pet-slot-1', 'pet-slot-2'];
+        slots.forEach((slotId, index) => {
+            const el = document.getElementById(slotId);
+            if (!el) return;
+            const pet = state.activePets && state.activePets[index];
+            el.innerHTML = '';
+            if (pet) {
+                let rarityClass = 'pet-rarity-common';
+                let rarityLabel = 'Обычный';
+                if (pet.rarity === 'rare') { rarityClass = 'pet-rarity-rare'; rarityLabel = 'Редкий'; }
+                if (pet.rarity === 'legendary') { rarityClass = 'pet-rarity-legendary'; rarityLabel = 'Легендарный'; }
+                el.className = 'pet-slot filled-slot';
+                el.innerHTML = `
+                    <div>
+                        <span class="slot-label">${pet.emoji} ${pet.name}</span>
+                        <span class="pet-rarity ${rarityClass}">${rarityLabel}</span>
+                        <div class="pet-bonus-info">${pet.bonus}</div>
+                    </div>
+                    <button class="pet-remove-btn" onclick="movePetToInventory(${index})" title="Отправить в инвентарь">📦</button>
+                `;
+            } else {
+                el.className = 'pet-slot';
+                el.innerHTML = `
+                    <span class="slot-label">🐾 Слот ${index + 1}</span>
+                    <span class="slot-empty">Пусто</span>
+                `;
+            }
+        });
+    }
+
+    // ===== ПРИЗВАТЬ ПИТОМЦА ИЗ ИНВЕНТАРЯ =====
+    function summonPet(petId) {
+        if (!state.activePets) state.activePets = [];
+        if (state.activePets.length >= 3) {
+            showNotification('❌ Все слоты заняты', 'У вас уже 3 активных питомца. Отправьте одного в инвентарь.', 'warning', 3000);
+            return;
+        }
+        const petIndex = state.inventory.findIndex(item => item.id === petId && item.isPet);
+        if (petIndex === -1) {
+            showNotification('❌ Ошибка', 'Питомец не найден в инвентаре', 'error', 2000);
+            return;
+        }
+        const pet = state.inventory[petIndex];
+        if (state.activePets.some(p => p.id === pet.id)) {
+            showNotification('ℹ️ Уже активен', `${pet.emoji} ${pet.name} уже в бою`, 'info', 2000);
+            return;
+        }
+        state.activePets.push({ ...pet });
+        state.inventory.splice(petIndex, 1);
+        applyPetBonusesFromState();
+        showNotification('🐾 Питомец призван!', `${pet.emoji} ${pet.name} присоединился к отряду! (${state.activePets.length}/3)`, 'success', 3000);
+        updateStats();
+        saveGame();
+        renderInventory();
+        updateTopBar();
+    }
+
+    // ===== ОТПРАВИТЬ ПИТОМЦА В ИНВЕНТАРЬ ИЗ СЛОТА =====
+    function movePetToInventory(slotIndex) {
+        if (!state.activePets || !state.activePets[slotIndex]) return;
+        const pet = state.activePets[slotIndex];
+        removePetBonuses(pet);
+        state.activePets.splice(slotIndex, 1);
+        state.inventory.push({
+            ...pet,
+            isPet: true,
+            invId: `pet_inv_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`
+        });
+        showNotification('📦 Питомец в инвентаре', `${pet.emoji} ${pet.name} отправлен в инвентарь`, 'info', 2500);
+        updateStats();
+        saveGame();
+        renderInventory();
+        updateTopBar();
+    }
+
+    // ===== ОТПУСТИТЬ ПИТОМЦА НАВСЕГДА =====
+    function releasePet(petId) {
+        const petIndex = state.inventory.findIndex(item => item.id === petId && item.isPet);
+        if (petIndex === -1) {
+            showNotification('❌ Ошибка', 'Питомец не найден', 'error', 2000);
+            return;
+        }
+        const pet = state.inventory[petIndex];
+        const isActive = state.activePets && state.activePets.some(p => p.id === pet.id);
+        if (isActive) {
+            showNotification('⚠️ Питомец активен', `Сначала отправьте ${pet.emoji} ${pet.name} в инвентарь`, 'warning', 3000);
+            return;
+        }
+        state.inventory.splice(petIndex, 1);
+        showNotification('💔 Питомец отпущен', `${pet.emoji} ${pet.name} покинул вас навсегда...`, 'error', 3000);
+        saveGame();
+        renderInventory();
+        updateTopBar();
+    }
+
+    // ===== УДАЛЕНИЕ БОНУСОВ ПИТОМЦА =====
+    function removePetBonuses(pet) {
+        if (!state.petBonuses || !pet.stat) return;
+        const stat = pet.stat;
+        if (stat.atk) state.petBonuses.atk = (state.petBonuses.atk || 0) - stat.atk;
+        if (stat.hp) state.petBonuses.hp = (state.petBonuses.hp || 0) - stat.hp;
+        if (stat.gold) state.petBonuses.gold = (state.petBonuses.gold || 0) - stat.gold;
+        if (stat.xp) state.petBonuses.xp = (state.petBonuses.xp || 0) - stat.xp;
+        if (stat.block) state.petBonuses.block = (state.petBonuses.block || 0) - stat.block;
+        if (stat.crit) state.petBonuses.crit = (state.petBonuses.crit || 0) - stat.crit;
+        if (stat.vamp) state.petBonuses.vamp = (state.petBonuses.vamp || 0) - stat.vamp;
+        if (stat.reflect) state.petBonuses.reflect = (state.petBonuses.reflect || 0) - stat.reflect;
+        if (stat.regen) state.petBonuses.regen = (state.petBonuses.regen || 0) - stat.regen;
+        if (stat.atk_pct) state.petBonuses.atk_pct = (state.petBonuses.atk_pct || 0) - stat.atk_pct;
+        if (stat.hp_pct) state.petBonuses.hp_pct = (state.petBonuses.hp_pct || 0) - stat.hp_pct;
+    }
+
+    // ===== ПРИМЕНИТЬ ВСЕ БОНУСЫ ИЗ АКТИВНЫХ ПИТОМЦЕВ =====
+    function applyPetBonusesFromState() {
+        state.petBonuses = { atk: 0, hp: 0, gold: 0, xp: 0, block: 0, crit: 0, vamp: 0, reflect: 0, regen: 0, atk_pct: 0, hp_pct: 0 };
+        if (!state.activePets) return;
+        state.activePets.forEach(pet => {
+            const stat = pet.stat || {};
+            if (stat.atk) state.petBonuses.atk = (state.petBonuses.atk || 0) + stat.atk;
+            if (stat.hp) state.petBonuses.hp = (state.petBonuses.hp || 0) + stat.hp;
+            if (stat.gold) state.petBonuses.gold = (state.petBonuses.gold || 0) + stat.gold;
+            if (stat.xp) state.petBonuses.xp = (state.petBonuses.xp || 0) + stat.xp;
+            if (stat.block) state.petBonuses.block = (state.petBonuses.block || 0) + stat.block;
+            if (stat.crit) state.petBonuses.crit = (state.petBonuses.crit || 0) + stat.crit;
+            if (stat.vamp) state.petBonuses.vamp = (state.petBonuses.vamp || 0) + stat.vamp;
+            if (stat.reflect) state.petBonuses.reflect = (state.petBonuses.reflect || 0) + stat.reflect;
+            if (stat.regen) state.petBonuses.regen = (state.petBonuses.regen || 0) + stat.regen;
+            if (stat.atk_pct) state.petBonuses.atk_pct = (state.petBonuses.atk_pct || 0) + stat.atk_pct;
+            if (stat.hp_pct) state.petBonuses.hp_pct = (state.petBonuses.hp_pct || 0) + stat.hp_pct;
+        });
+    }
+
+    // ===== СТАНДАРТНЫЕ ФУНКЦИИ =====
+    function equipItem(invId) {
+        let it = state.inventory.find(i => i.invId === invId);
+        if (!it) return;
+        let isEquipped = state.equipment[it.slot] && state.equipment[it.slot].invId === invId;
+		if (!it.slot && it.category) {
+			it.slot = it.category;
+		}
+        if (isEquipped) {
+            state.equipment[it.slot] = null;
+            showNotification('✕ Снято с экипировки', `${it.name} снят`, 'info', 2000);
+        } else {
+            if (state.equipment[it.slot]) {
+                showNotification('🔄 Замена', `${state.equipment[it.slot].name} заменён на ${it.name}`, 'info', 2500);
+            } else {
+                showNotification('⬆ Экипировано', `${it.name} надет`, 'success', 2000);
+            }
+            state.equipment[it.slot] = it;
+        }
+        updateStats();
+        updateTopBar();
+        renderInventory();
+    }
+
+    function sharpenItem(invId) {
+        let it = state.inventory.find(i => i.invId === invId);
+        if (!it) return;
+        if ((it.sharpen || 0) >= 10) {
+            showNotification('🔨 Максимальная заточка', `${it.name} уже достиг максимального уровня +10`, 'warning', 2500);
+            return;
+        }
+        let cost = Math.round((it.isBossItem ? 150 : 25) * Math.pow(1.8, it.sharpen || 0));
+        if (state.gold >= cost) {
+            state.gold -= cost;
+            it.sharpen = (it.sharpen || 0) + 1;
+            updateStats();
+            updateTopBar();
+            renderInventory();
+            showNotification('🔨 Заточка успешна!', `${it.name} теперь +${it.sharpen} (потрачено ${cost}🪙)`, 'loot', 2500);
+        } else {
+            showNotification('❌ Недостаточно золота', `Для заточки нужно ${cost}🪙 (у вас ${state.gold}🪙)`, 'error', 3000);
+        }
+    }
+</script>
+</body>
+</html>

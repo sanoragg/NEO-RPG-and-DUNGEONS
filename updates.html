@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEO-RPG & DUNGEONS — Обновления</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ===== RESET & BASE ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #00ffcc;
+            --primary-dark: #00ccaa;
+            --secondary: #00bfff;
+            --accent-gold: #ffd700;
+            --accent-pink: #ff2d78;
+            --accent-neon: #7b61ff;
+            --bg-dark: #0a0a12;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --text: #e8e8f0;
+            --text-muted: #8888aa;
+            --glass-border: rgba(255, 255, 255, 0.06);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(ellipse at 20% 50%, rgba(0, 255, 204, 0.03) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(255, 215, 0, 0.02) 0%, transparent 60%);
+        }
+
+        /* ===== АНИМИРОВАННЫЙ ФОН ===== */
+        .stars {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .shooting-star {
+            position: absolute;
+            width: 120px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            border-radius: 50%;
+            animation: shoot var(--duration) linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes shoot {
+            0% { transform: translateX(0) translateY(0) rotate(-30deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateX(-600px) translateY(300px) rotate(-30deg); opacity: 0; }
+        }
+
+        /* ===== НАВИГАЦИЯ ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 14px 40px;
+            background: rgba(10, 10, 18, 0.92);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .navbar .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .navbar .logo .logo-icon {
+            font-size: 1.6rem;
+            -webkit-text-fill-color: initial;
+            animation: pulseLogo 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseLogo {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .navbar .nav-links {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .navbar .nav-link {
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+            letter-spacing: 0.5px;
+        }
+
+        .navbar .nav-link::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 30px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            background: linear-gradient(135deg, rgba(0, 255, 204, 0.08), rgba(0, 191, 255, 0.03));
+        }
+
+        .navbar .nav-link:hover::before { opacity: 1; }
+        .navbar .nav-link:hover { color: #fff; transform: translateY(-2px); }
+
+        .navbar .nav-link.active {
+            color: var(--primary);
+            background: rgba(0, 255, 204, 0.08);
+            border: 1px solid rgba(0, 255, 204, 0.15);
+        }
+
+        .navbar .nav-link.admin-link {
+            color: var(--accent-gold);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+        }
+
+        .navbar .nav-link.admin-link:hover {
+            border-color: rgba(255, 215, 0, 0.3);
+            background: rgba(255, 215, 0, 0.05);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.05);
+        }
+
+        .navbar .nav-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .navbar .nav-actions .user-info {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 8px 16px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+        }
+
+        .navbar .nav-actions .user-info.show { display: flex; }
+        .navbar .nav-actions .user-info .username { color: var(--primary); font-weight: 700; }
+
+        /* ===== КНОПКИ ===== */
+        .btn-nav {
+            padding: 8px 24px;
+            border-radius: 30px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            letter-spacing: 0.5px;
+        }
+
+        .btn-nav-login {
+            border-color: rgba(0, 255, 204, 0.2);
+            color: var(--primary);
+        }
+
+        .btn-nav-login:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn-nav-register {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #050308;
+            border: none;
+            font-weight: 700;
+        }
+
+        .btn-nav-register:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 40px rgba(0, 255, 204, 0.2);
+        }
+
+        .btn-nav-logout {
+            border-color: rgba(255, 59, 92, 0.2);
+            color: #ff4d6d;
+        }
+
+        .btn-nav-logout:hover {
+            border-color: #ff4d6d;
+            box-shadow: 0 0 30px rgba(255, 59, 92, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* ===== ОСНОВНОЙ КОНТЕНТ ===== */
+        .updates-page {
+            position: relative;
+            z-index: 1;
+            padding: 120px 40px 60px;
+            max-width: 1100px;
+            margin: 0 auto;
+            animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .updates-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .updates-header .badge {
+            display: inline-block;
+            padding: 6px 24px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.08), rgba(0, 255, 204, 0.08));
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            color: var(--accent-gold);
+            margin-bottom: 16px;
+        }
+
+        .updates-header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #fff 20%, var(--accent-gold) 50%, var(--primary) 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 80px rgba(255, 215, 0, 0.1);
+        }
+
+        .updates-header .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 12px auto 0;
+            line-height: 1.7;
+        }
+
+        /* ===== ЛЕНТА ОБНОВЛЕНИЙ ===== */
+        .updates-timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .updates-timeline::before {
+            content: '';
+            position: absolute;
+            left: 14px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--primary), var(--accent-neon), var(--accent-gold));
+            opacity: 0.3;
+        }
+
+        .update-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 32px 36px;
+            margin-bottom: 28px;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .update-card::before {
+            content: '';
+            position: absolute;
+            left: -2px;
+            top: 20%;
+            bottom: 20%;
+            width: 3px;
+            background: linear-gradient(180deg, var(--primary), var(--accent-gold));
+            border-radius: 4px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .update-card:hover::before { opacity: 1; }
+        .update-card:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transform: translateX(6px);
+        }
+
+        .update-card .update-version {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--accent-gold);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .update-card .update-version .version-badge {
+            font-size: 0.65rem;
+            padding: 2px 14px;
+            border-radius: 20px;
+            background: rgba(255, 215, 0, 0.08);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            color: var(--accent-gold);
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .update-card .update-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .update-card .update-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .update-card .update-description {
+            font-size: 1rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        .update-card .update-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .update-card .update-tag {
+            font-size: 0.65rem;
+            padding: 2px 14px;
+            border-radius: 20px;
+            background: rgba(0, 255, 204, 0.05);
+            border: 1px solid rgba(0, 255, 204, 0.08);
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .update-card .update-tag.feature { border-color: rgba(0, 255, 204, 0.15); color: var(--primary); }
+        .update-card .update-tag.fix { border-color: rgba(255, 215, 0, 0.15); color: var(--accent-gold); }
+        .update-card .update-tag.balance { border-color: rgba(123, 97, 255, 0.15); color: var(--accent-neon); }
+        .update-card .update-tag.visual { border-color: rgba(255, 45, 120, 0.15); color: var(--accent-pink); }
+
+        /* ===== ПУСТОЕ СОСТОЯНИЕ ===== */
+        .empty-updates {
+            text-align: center;
+            padding: 80px 20px;
+            background: var(--bg-card);
+            border: 1px dashed var(--glass-border);
+            border-radius: 20px;
+        }
+
+        .empty-updates .empty-icon {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-updates h3 {
+            font-size: 1.3rem;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .empty-updates p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 12px 20px;
+                flex-wrap: wrap;
+                gap: 10px;
+                justify-content: center;
+            }
+            .navbar .logo { font-size: 1.1rem; }
+            .navbar .nav-links { flex-wrap: wrap; justify-content: center; }
+            .navbar .nav-link { font-size: 0.75rem; padding: 6px 14px; }
+            .updates-page { padding: 140px 20px 40px; }
+            .updates-header h1 { font-size: 2.5rem; }
+            .update-card { padding: 24px 20px; }
+            .update-card .update-version { font-size: 1.1rem; }
+            .update-card .update-title { font-size: 1.1rem; }
+            .updates-timeline { padding-left: 20px; }
+            .updates-timeline::before { left: 6px; }
+        }
+
+        @media (max-width: 480px) {
+            .updates-header h1 { font-size: 1.8rem; }
+            .navbar .logo { font-size: 0.9rem; }
+            .navbar .logo .logo-icon { font-size: 1.2rem; }
+            .btn-nav { padding: 6px 14px; font-size: 0.7rem; }
+            .update-card { padding: 18px 16px; }
+            .update-card .update-version { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ЗВЁЗДЫ НА ФОНЕ ===== -->
+    <div class="stars" id="stars"></div>
+
+    <!-- ===== НАВИГАЦИЯ ===== -->
+    <nav class="navbar" id="navbar">
+        <a href="index.html" class="logo">
+            <span class="logo-icon">🎮</span>
+            NEO-RPG & DUNGEONS
+        </a>
+        <div class="nav-links">
+            <a href="index.html" class="nav-link">Главная</a>
+            <a href="about.html" class="nav-link">О проекте</a>
+            <a href="updates.html" class="nav-link active">Обновления</a>
+            <a href="admin.html" class="nav-link admin-link">🛠️ Админ</a>
+        </div>
+        <div class="nav-actions" id="navActions">
+            <div class="user-info" id="userInfo">
+                <span>👤</span>
+                <span class="username" id="usernameDisplay">Игрок</span>
+                <span style="color:var(--text-muted);font-weight:400;font-size:0.8rem;" id="userLevelDisplay">Ур. 1</span>
+            </div>
+            <button class="btn-nav btn-nav-login" id="loginBtn" onclick="openModal('login')">Войти</button>
+            <button class="btn-nav btn-nav-register" id="registerBtn" onclick="openModal('register')">Регистрация</button>
+            <button class="btn-nav btn-nav-logout" id="logoutBtn" onclick="logout()" style="display:none;">Выйти</button>
+        </div>
+    </nav>
+
+    <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
+    <div class="updates-page">
+
+        <!-- ===== ШАПКА ===== -->
+        <div class="updates-header">
+            <span class="badge">✦ ЛОГ ОБНОВЛЕНИЙ ✦</span>
+            <h1>История развития</h1>
+            <p class="subtitle">
+                Следи за эволюцией NEO-RPG — каждое обновление делает игру лучше!
+            </p>
+        </div>
+
+        <!-- ===== ЛЕНТА ОБНОВЛЕНИЙ ===== -->
+        <div class="updates-timeline" id="updatesContainer">
+            <div style="text-align:center; padding:40px; color:var(--text-muted);">
+                <span style="font-size:2rem; display:block; margin-bottom:12px;">⏳</span>
+                Загрузка обновлений...
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ===== ГЕНЕРАЦИЯ ЗВЁЗД =====
+        function generateStars() {
+            const container = document.getElementById('stars');
+            const count = 300;
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--duration', (3 + Math.random() * 4) + 's');
+                star.style.width = (1 + Math.random() * 3) + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(star);
+            }
+            for (let i = 0; i < 4; i++) {
+                const shooting = document.createElement('div');
+                shooting.className = 'shooting-star';
+                shooting.style.top = (10 + Math.random() * 60) + '%';
+                shooting.style.left = (60 + Math.random() * 30) + '%';
+                shooting.style.setProperty('--duration', (8 + Math.random() * 10) + 's');
+                shooting.style.animationDelay = Math.random() * 15 + 's';
+                container.appendChild(shooting);
+            }
+        }
+        generateStars();
+
+        // ===== ЗАГРУЗКА ОБНОВЛЕНИЙ =====
+        async function loadUpdates() {
+            try {
+                const response = await fetch('/api/updates');
+                const data = await response.json();
+                const container = document.getElementById('updatesContainer');
+
+                if (data.success && data.updates && data.updates.length > 0) {
+                    container.innerHTML = '';
+                    // Сортируем по убыванию номера (сначала новые)
+                    const updates = data.updates.sort((a, b) => b.version - a.version);
+
+                    updates.forEach(update => {
+                        const card = document.createElement('div');
+                        card.className = 'update-card';
+
+                        // Теги для категорий
+                        let tagsHtml = '';
+                        if (update.tags && update.tags.length > 0) {
+                            tagsHtml = update.tags.map(t => 
+                                `<span class="update-tag ${t}">${t === 'feature' ? '✨ Новая фича' : 
+                                    t === 'fix' ? '🐛 Исправление' : 
+                                    t === 'balance' ? '⚖️ Баланс' : 
+                                    t === 'visual' ? '🎨 Визуал' : t}</span>`
+                            ).join('');
+                        }
+
+                        const date = new Date(update.date).toLocaleDateString('ru-RU', {
+                            day: '2-digit', month: '2-digit', year: 'numeric'
+                        });
+
+                        card.innerHTML = `
+                            <div class="update-version">
+                                v${update.version}
+                                <span class="version-badge">${date}</span>
+                            </div>
+                            <div class="update-title">${update.title}</div>
+                            <div class="update-description">${update.description || 'Описание отсутствует'}</div>
+                            ${tagsHtml ? `<div class="update-tags">${tagsHtml}</div>` : ''}
+                        `;
+                        container.appendChild(card);
+                    });
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-updates">
+                            <span class="empty-icon">📡</span>
+                            <h3>Пока нет обновлений</h3>
+                            <p>Скоро здесь появятся записи о развитии игры!</p>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                console.error('Ошибка загрузки обновлений:', e);
+                document.getElementById('updatesContainer').innerHTML = `
+                    <div class="empty-updates" style="border-color:rgba(255,59,92,0.2);">
+                        <span class="empty-icon">❌</span>
+                        <h3>Ошибка загрузки</h3>
+                        <p>Не удалось загрузить список обновлений</p>
+                    </div>
+                `;
+            }
+        }
+
+        // ===== ПОЛЬЗОВАТЕЛЬ =====
+        function updateUI(user) {
+            const loginBtn = document.getElementById('loginBtn');
+            const registerBtn = document.getElementById('registerBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const userInfo = document.getElementById('userInfo');
+            const usernameDisplay = document.getElementById('usernameDisplay');
+            const userLevelDisplay = document.getElementById('userLevelDisplay');
+
+            if (user) {
+                loginBtn.style.display = 'none';
+                registerBtn.style.display = 'none';
+                logoutBtn.style.display = 'inline-block';
+                userInfo.classList.add('show');
+                usernameDisplay.textContent = user.username;
+                
+                let level = 1;
+                const saveData = localStorage.getItem('neo_rpg_save');
+                if (saveData) {
+                    try {
+                        const parsed = JSON.parse(saveData);
+                        if (parsed && parsed.level) level = parsed.level;
+                    } catch(e) {}
+                }
+                userLevelDisplay.textContent = `Ур. ${level}`;
+            } else {
+                loginBtn.style.display = 'inline-block';
+                registerBtn.style.display = 'inline-block';
+                logoutBtn.style.display = 'none';
+                userInfo.classList.remove('show');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('neo_user');
+            updateUI(null);
+            alert('👋 Вы вышли из аккаунта');
+        }
+
+        window.onload = function() {
+            const savedUser = localStorage.getItem('neo_user');
+            if (savedUser) {
+                try { updateUI(JSON.parse(savedUser)); } catch(e) { updateUI(null); }
+            } else {
+                updateUI(null);
+            }
+            loadUpdates();
+        };
+    </script>
+
+</body>
+</html>

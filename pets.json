@@ -1,0 +1,25 @@
+{
+  "pets": [
+    { "name": "Цыплёнок", "emoji": "🐣", "bonus": "+5 HP", "stat": { "hp": 5 }, "rarity": "common" },
+    { "name": "Хомяк", "emoji": "🐹", "bonus": "+3 Атака", "stat": { "atk": 3 }, "rarity": "common" },
+    { "name": "Бурундук", "emoji": "🐿️", "bonus": "+4% Золота", "stat": { "gold": 4 }, "rarity": "common" },
+    { "name": "Ёжик", "emoji": "🦔", "bonus": "+2 Блок", "stat": { "block": 2 }, "rarity": "common" },
+    { "name": "Птичка", "emoji": "🐦", "bonus": "+3% Опыта", "stat": { "xp": 3 }, "rarity": "common" },
+    { "name": "Улитка", "emoji": "🐌", "bonus": "+1 Регенерация", "stat": { "regen": 1 }, "rarity": "common" },
+    { "name": "Бабочка", "emoji": "🦋", "bonus": "+2% Крит. шанс", "stat": { "crit": 2 }, "rarity": "common" },
+    { "name": "Волчонок", "emoji": "🐺", "bonus": "+15 Атака", "stat": { "atk": 15 }, "rarity": "rare" },
+    { "name": "Лисёнок", "emoji": "🦊", "bonus": "+12% Золота", "stat": { "gold": 12 }, "rarity": "rare" },
+    { "name": "Дракончик", "emoji": "🐉", "bonus": "+10% Атака +50 HP", "stat": { "atk_pct": 10, "hp": 50 }, "rarity": "rare" },
+    { "name": "Кот-Проныра", "emoji": "🐱", "bonus": "+20% Золота", "stat": { "gold": 20 }, "rarity": "rare" },
+    { "name": "Орёл", "emoji": "🦅", "bonus": "+10 Атака +5% Крит", "stat": { "atk": 10, "crit": 5 }, "rarity": "rare" },
+    { "name": "Змей", "emoji": "🐍", "bonus": "+8% Вампиризм", "stat": { "vamp": 8 }, "rarity": "rare" },
+    { "name": "Летучая мышь", "emoji": "🦇", "bonus": "+6% Отражения", "stat": { "reflect": 6 }, "rarity": "rare" },
+    { "name": "Изумрудный Дракон", "emoji": "🐉", "bonus": "+20% Атака +150 HP", "stat": { "atk_pct": 20, "hp": 150 }, "rarity": "legendary" },
+    { "name": "Единорог", "emoji": "🦄", "bonus": "+30% Золота +15% Опыта", "stat": { "gold": 30, "xp": 15 }, "rarity": "legendary" },
+    { "name": "Древний Вайверн", "emoji": "🐲", "bonus": "+25% Атака +10% Крит", "stat": { "atk_pct": 25, "crit": 10 }, "rarity": "legendary" },
+    { "name": "Золотой Лев", "emoji": "🦁", "bonus": "+50 Атака +100 HP", "stat": { "atk": 50, "hp": 100 }, "rarity": "legendary" },
+    { "name": "Феникс", "emoji": "🐦‍🔥", "bonus": "+20% HP + Регенерация 10", "stat": { "hp_pct": 20, "regen": 10 }, "rarity": "legendary" },
+    { "name": "Кит-Левиафан", "emoji": "🐋", "bonus": "+300 HP +15 Блок", "stat": { "hp": 300, "block": 15 }, "rarity": "legendary" },
+    { "name": "Космический Спектр", "emoji": "👾", "bonus": "+35% Атака +15% Отражения", "stat": { "atk_pct": 35, "reflect": 15 }, "rarity": "legendary" }
+  ]
+}

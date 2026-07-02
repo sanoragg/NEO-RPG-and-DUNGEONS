@@ -1,0 +1,3055 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEO-RPG Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ==============================================================
+           АДМИН-ПАНЕЛЬ — НЕОНОВЫЙ ДИЗАЙН
+           ============================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0618;
+            --bg-secondary: #120c24;
+            --text-primary: #f0ecff;
+            --text-muted: #6a6499;
+            --accent-neon: #7b61ff;
+            --accent-gold: #ffd700;
+            --accent-pink: #ff2d78;
+            --accent-cyan: #00f0ff;
+            --accent-green: #00ff88;
+            --glass-border: rgba(255,255,255,0.04);
+            --radius-main: 20px;
+            --radius-sub: 14px;
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(ellipse at 10% 20%, rgba(123,97,255,0.05) 0%, transparent 60%),
+                radial-gradient(ellipse at 90% 80%, rgba(255,215,0,0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(255,45,120,0.02) 0%, transparent 70%);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { 
+            background: linear-gradient(180deg, var(--accent-neon), var(--accent-gold));
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(123,97,255,0.2);
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 16px 20px 40px;
+            position: relative;
+        }
+
+        /* ===== ЧАСТИЦЫ ФОНА ===== */
+        .particle-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle-bg span {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255,215,0,0.03);
+            border-radius: 50%;
+            animation: particleFloat 20s linear infinite;
+        }
+
+        .particle-bg span:nth-child(1) { left: 5%; animation-delay: 0s; width: 6px; height: 6px; }
+        .particle-bg span:nth-child(2) { left: 15%; animation-delay: 2s; width: 3px; height: 3px; background: rgba(123,97,255,0.03); }
+        .particle-bg span:nth-child(3) { left: 25%; animation-delay: 4s; width: 5px; height: 5px; }
+        .particle-bg span:nth-child(4) { left: 40%; animation-delay: 1s; width: 4px; height: 4px; background: rgba(255,45,120,0.03); }
+        .particle-bg span:nth-child(5) { left: 55%; animation-delay: 3s; width: 7px; height: 7px; }
+        .particle-bg span:nth-child(6) { left: 70%; animation-delay: 5s; width: 3px; height: 3px; }
+        .particle-bg span:nth-child(7) { left: 85%; animation-delay: 2.5s; width: 5px; height: 5px; background: rgba(0,240,255,0.03); }
+        .particle-bg span:nth-child(8) { left: 45%; animation-delay: 6s; width: 6px; height: 6px; }
+        .particle-bg span:nth-child(9) { left: 75%; animation-delay: 1.5s; width: 4px; height: 4px; }
+        .particle-bg span:nth-child(10) { left: 10%; animation-delay: 4.5s; width: 8px; height: 8px; background: rgba(255,215,0,0.02); }
+        .particle-bg span:nth-child(11) { left: 60%; animation-delay: 3.5s; width: 3px; height: 3px; }
+        .particle-bg span:nth-child(12) { left: 90%; animation-delay: 5.5s; width: 5px; height: 5px; background: rgba(123,97,255,0.02); }
+
+        @keyframes particleFloat {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(123,97,255,0.05); }
+            50% { box-shadow: 0 0 60px rgba(123,97,255,0.15); }
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { border-color: rgba(255,215,0,0.05); }
+            50% { border-color: rgba(123,97,255,0.15); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes fadeInCard {
+            from { opacity: 0; transform: scale(0.95) translateY(15px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* ===== НАВИГАЦИЯ ===== */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 30px;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255,215,0,0.06);
+            border-radius: var(--radius-main);
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+            animation: glowPulse 4s ease-in-out infinite;
+        }
+
+        .navbar::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: var(--radius-main);
+            padding: 2px;
+            background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(123,97,255,0.1), rgba(255,45,120,0.1));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .navbar .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-neon), var(--accent-pink));
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 4s linear infinite;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar .logo .shield {
+            -webkit-text-fill-color: initial;
+            font-size: 1.8rem;
+        }
+
+        .navbar .admin-badge {
+            padding: 8px 24px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(123,97,255,0.1));
+            border: 1px solid rgba(255,215,0,0.15);
+            color: var(--accent-gold);
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .navbar .admin-stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .navbar .admin-stats span {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .navbar .admin-stats .stat-item {
+            padding: 6px 16px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .logout-btn {
+            padding: 10px 28px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,59,92,0.2);
+            background: rgba(255,59,92,0.05);
+            color: #ff4d6d;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,59,92,0.15);
+            border-color: #ff4d6d;
+            transform: translateY(-2px);
+            box-shadow: 0 0 40px rgba(255,59,92,0.05);
+        }
+
+        /* ===== СТАТИСТИКА ВЕРХНЯЯ ===== */
+        .stats-grid-top {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.01);
+            border: 1px solid rgba(255,255,255,0.03);
+            border-radius: var(--radius-sub);
+            padding: 20px 24px;
+            text-align: center;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,215,0,0.02), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .stat-card:hover::before { opacity: 1; }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255,215,0,0.08);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+        }
+
+        .stat-card .stat-number {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-neon));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: block;
+            filter: drop-shadow(0 0 30px rgba(255,215,0,0.05));
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 4px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== ПАНЕЛИ ===== */
+        .panel {
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,215,0,0.04);
+            border-radius: var(--radius-main);
+            padding: 28px 30px;
+            margin-bottom: 24px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            animation: borderGlow 6s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(123,97,255,0.02) 0%, transparent 60%);
+            pointer-events: none;
+            transition: opacity 0.4s;
+        }
+
+        .panel:hover {
+            border-color: rgba(255,255,255,0.08);
+            box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+        }
+
+        .panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: #fff;
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .panel-title .badge {
+            font-size: 0.65rem;
+            padding: 3px 14px;
+            border-radius: 30px;
+            background: rgba(0,255,204,0.08);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(0,255,204,0.08);
+            font-weight: 400;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .panel-title .badge.gold {
+            background: rgba(255,215,0,0.08);
+            color: var(--accent-gold);
+            border-color: rgba(255,215,0,0.08);
+        }
+
+        .panel-title .badge.pink {
+            background: rgba(255,45,120,0.08);
+            color: var(--accent-pink);
+            border-color: rgba(255,45,120,0.08);
+        }
+
+        .panel-title .badge.neon {
+            background: rgba(123,97,255,0.08);
+            color: var(--accent-neon);
+            border-color: rgba(123,97,255,0.08);
+        }
+
+        .panel-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-left: auto;
+        }
+
+        /* ===== ТАБЛИЦЫ ===== */
+        .table-wrapper {
+            overflow-x: auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 18px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            background: rgba(0,0,0,0.2);
+        }
+
+        td {
+            padding: 12px 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+            vertical-align: middle;
+        }
+
+        tr {
+            transition: background 0.2s;
+        }
+        tr:hover td {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .status-online { color: var(--accent-green); }
+        .status-offline { color: var(--text-muted); }
+        .status-banned { color: var(--accent-pink); }
+
+        /* ===== КНОПКИ ===== */
+        .btn {
+            padding: 8px 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.04);
+            background: rgba(255,255,255,0.02);
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.3s;
+            border-radius: 10px;
+        }
+
+        .btn:hover:not(:disabled)::before { opacity: 1; }
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0px);
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, rgba(0,255,204,0.1), rgba(0,191,255,0.05));
+            border-color: rgba(0,255,204,0.15);
+            color: var(--accent-cyan);
+        }
+        .btn-primary::before {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-neon));
+        }
+        .btn-primary:hover:not(:disabled) {
+            color: #050308;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 30px rgba(0,255,204,0.1);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,215,0,0.03));
+            border-color: rgba(255,215,0,0.15);
+            color: var(--accent-gold);
+        }
+        .btn-gold::before {
+            background: linear-gradient(135deg, var(--accent-gold), #f0a500);
+        }
+        .btn-gold:hover:not(:disabled) {
+            color: #050308;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 30px rgba(255,215,0,0.1);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, rgba(255,59,92,0.1), rgba(255,59,92,0.03));
+            border-color: rgba(255,59,92,0.15);
+            color: var(--accent-pink);
+        }
+        .btn-danger::before {
+            background: linear-gradient(135deg, var(--accent-pink), #ff1a4a);
+        }
+        .btn-danger:hover:not(:disabled) {
+            color: #fff;
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 30px rgba(255,59,92,0.1);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, rgba(0,255,136,0.1), rgba(0,255,136,0.03));
+            border-color: rgba(0,255,136,0.15);
+            color: var(--accent-green);
+        }
+        .btn-success::before {
+            background: linear-gradient(135deg, var(--accent-green), #00cc6a);
+        }
+        .btn-success:hover:not(:disabled) {
+            color: #050308;
+            border-color: var(--accent-green);
+            box-shadow: 0 0 30px rgba(0,255,136,0.1);
+        }
+
+        .btn-neon {
+            background: linear-gradient(135deg, rgba(123,97,255,0.1), rgba(123,97,255,0.03));
+            border-color: rgba(123,97,255,0.15);
+            color: var(--accent-neon);
+        }
+        .btn-neon::before {
+            background: linear-gradient(135deg, var(--accent-neon), #5a3fd6);
+        }
+        .btn-neon:hover:not(:disabled) {
+            color: #fff;
+            border-color: var(--accent-neon);
+            box-shadow: 0 0 30px rgba(123,97,255,0.1);
+        }
+
+        .btn-sm {
+            padding: 4px 14px;
+            font-size: 0.7rem;
+            border-radius: 8px;
+        }
+
+        /* ===== ВКЛАДКИ ===== */
+        .tabs-admin {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 6px;
+            background: rgba(0,0,0,0.2);
+            border-radius: var(--radius-sub);
+            border: 1px solid rgba(255,255,255,0.02);
+            position: relative;
+            z-index: 1;
+        }
+
+        .tab-admin {
+            padding: 10px 24px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            position: relative;
+        }
+
+        .tab-admin:hover {
+            color: #fff;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .tab-admin.active {
+            background: linear-gradient(135deg, rgba(123,97,255,0.08), rgba(255,215,0,0.03));
+            border-color: rgba(255,215,0,0.1);
+            color: var(--accent-gold);
+            box-shadow: 0 0 40px rgba(255,215,0,0.02), inset 0 0 20px rgba(255,215,0,0.01);
+        }
+
+        .tab-admin .tab-icon {
+            margin-right: 8px;
+        }
+
+        /* ===== ПАНЕЛИ ВКЛАДОК ===== */
+        .tab-panel {
+            display: none;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* ===== ФОРМЫ ===== */
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: end;
+            margin-top: 12px;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.03);
+            background: rgba(255,255,255,0.02);
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: rgba(123,97,255,0.2);
+            box-shadow: 0 0 40px rgba(123,97,255,0.02);
+        }
+
+        .form-group select option {
+            background: #1a1a2e;
+        }
+
+        /* ===== МОДАЛКИ ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(40px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeInOverlay 0.4s ease forwards;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeInOverlay {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: rgba(13,9,24,0.95);
+            border: 2px solid rgba(255,215,0,0.04);
+            border-radius: 28px;
+            padding: 40px 48px;
+            max-width: 640px;
+            width: 92%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            box-shadow: 0 60px 120px rgba(0,0,0,0.6);
+        }
+
+        @keyframes modalSlideUp {
+            from { opacity: 0; transform: translateY(40px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal .modal-close {
+            float: right;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.6rem;
+            cursor: pointer;
+            transition: color 0.2s;
+            font-weight: 300;
+        }
+
+        .modal .modal-close:hover { color: #fff; }
+
+        .modal .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-neon));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .modal .modal-subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .modal .modal-divider {
+            border: none;
+            border-top: 1px solid rgba(255,255,255,0.03);
+            margin: 16px 0;
+        }
+
+        /* ===== ГИЛЬДИИ В ТАБЛИЦЕ ===== */
+        .guild-row {
+            transition: all 0.2s;
+        }
+        .guild-row:hover td {
+            background: rgba(255,215,0,0.03);
+        }
+
+        .guild-row .guild-emoji {
+            font-size: 1.6rem;
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 1200px) {
+            .container { padding: 12px 16px 30px; }
+            .navbar { padding: 14px 20px; flex-wrap: wrap; gap: 12px; }
+            .navbar .admin-stats { flex-wrap: wrap; gap: 10px; }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid-top { grid-template-columns: 1fr 1fr; }
+            .panel { padding: 18px 16px; }
+            .form-row { flex-direction: column; }
+            .form-group { min-width: 100%; }
+            .modal { padding: 28px 20px; }
+            .tabs-admin { gap: 4px; padding: 4px; }
+            .tab-admin { padding: 6px 14px; font-size: 0.75rem; }
+            .navbar .logo { font-size: 1.2rem; }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid-top { grid-template-columns: 1fr; }
+            .panel-title { flex-wrap: wrap; }
+            .panel-actions { margin-left: 0; }
+            .tab-admin { padding: 4px 10px; font-size: 0.65rem; }
+            .tab-admin .tab-icon { margin-right: 4px; }
+        }
+
+        .notif-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 999999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 420px;
+            pointer-events: none;
+        }
+
+        .notification {
+            pointer-events: auto;
+            background: rgba(13,9,24,0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,215,0,0.08);
+            border-radius: 14px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            animation: notifSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+        }
+
+        .notification .notif-icon { font-size: 1.4rem; flex-shrink: 0; }
+        .notification .notif-content { flex: 1; }
+        .notification .notif-title { font-weight: 700; font-size: 0.95rem; color: #fff; }
+        .notification .notif-text { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
+        .notification .notif-close { background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; }
+
+        @keyframes notifSlideIn {
+            from { opacity: 0; transform: translateX(60px) scale(0.95); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        @keyframes notifSlideOut {
+            from { opacity: 1; transform: translateX(0) scale(1); }
+            to { opacity: 0; transform: translateX(60px) scale(0.95); }
+        }
+        /* ===== ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ДЛЯ СТАТУСОВ ===== */
+        #userCurrentVip, #userCurrentPremium {
+            padding: 4px 14px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--glass-border);
+            font-weight: 600;
+        }
+
+        #userCurrentVip.active {
+            border-color: rgba(255,215,0,0.2);
+            background: rgba(255,215,0,0.04);
+        }
+
+        #userCurrentPremium.active {
+            border-color: rgba(123,97,255,0.2);
+            background: rgba(123,97,255,0.04);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ДЕКОРАТИВНЫЕ ЧАСТИЦЫ ===== -->
+    <div class="particle-bg">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span>
+    </div>
+
+    <div class="container" id="app">
+
+        <!-- ===== НАВИГАЦИЯ ===== -->
+        <nav class="navbar">
+            <div class="logo">
+                <span class="shield">🛡️</span>
+                NEO-RPG Admin
+            </div>
+            <div class="admin-badge">🔐 Администратор</div>
+            <div class="admin-stats">
+                <div class="stat-item">👥 <span id="totalUsers">0</span></div>
+                <div class="stat-item">🏛️ <span id="totalGuilds">0</span></div>
+                <div class="stat-item">🟢 <span id="onlineUsers">0</span></div>
+            </div>
+            <button class="logout-btn" onclick="logout()">🚪 Выйти</button>
+        </nav>
+
+        <!-- ===== ВЕРХНЯЯ СТАТИСТИКА ===== -->
+        <div class="stats-grid-top" id="statsGridTop">
+            <div class="stat-card">
+                <span class="stat-number" id="statUsers">0</span>
+                <span class="stat-label">👥 Всего пользователей</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="statGuilds">0</span>
+                <span class="stat-label">🏛️ Гильдий</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="statOnline">0</span>
+                <span class="stat-label">🟢 Онлайн</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="statBanned">0</span>
+                <span class="stat-label">⛔ Забанено</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="statShopItems">0</span>
+                <span class="stat-label">🏪 Товаров</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="statTotalGold">0</span>
+                <span class="stat-label">🪙 Золота в игре</span>
+            </div>
+        </div>
+
+        <!-- ===== ВКЛАДКИ ===== -->
+        <div class="tabs-admin">
+            <button class="tab-admin active" data-tab="users">
+                <span class="tab-icon">👥</span> Пользователи
+            </button>
+            <button class="tab-admin" data-tab="guilds">
+                <span class="tab-icon">🏛️</span> Гильдии
+            </button>
+            <button class="tab-admin" data-tab="shop">
+                <span class="tab-icon">🏪</span> Магазин
+            </button>
+            <button class="tab-admin" data-tab="server">
+                <span class="tab-icon">⚙️</span> Управление
+            </button>
+            <button class="tab-admin" data-tab="updates">
+                <span class="tab-icon">📋</span> Обновления
+            </button>
+            <button class="tab-admin" data-tab="promocodes">
+                <span class="tab-icon">🎫</span> Промокоды
+            </button>
+        </div>
+        
+        <!-- ===== ПАНЕЛЬ: ПРОМОКОДЫ ===== -->
+        <div class="tab-panel" id="tab-promocodes">
+            <div class="panel">
+                <div class="panel-title">
+                    🎫 Управление промокодами
+                    <span class="badge gold" id="promoCount">0</span>
+                    <div class="panel-actions">
+                        <button class="btn btn-primary btn-sm" onclick="openAddPromoModal()">➕ Создать</button>
+                        <button class="btn btn-gold btn-sm" onclick="loadPromocodesAdmin()">🔄 Обновить</button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Код</th>
+                                <th>Награда</th>
+                                <th>Использован</th>
+                                <th>Лимит</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="promocodesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== МОДАЛКА: СОЗДАНИЕ ПРОМОКОДА ===== -->
+        <div class="modal-overlay" id="promoModal">
+            <div class="modal">
+                <button class="modal-close" onclick="closePromoModal()">✕</button>
+                <div class="modal-title">🎫 Создать промокод</div>
+                <div class="modal-subtitle">Заполните поля для создания промокода</div>
+                <form id="promoForm" onsubmit="savePromo(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Код (буквы и цифры)</label>
+                            <input type="text" id="pCode" required placeholder="SUMMER2024" maxlength="20">
+                        </div>
+                        <div class="form-group">
+                            <label>Лимит использований</label>
+                            <input type="number" id="pMaxUses" placeholder="Без лимита" min="1">
+                        </div>
+                    </div>
+
+                    <div style="border:1px solid var(--glass-border); border-radius:12px; padding:16px; margin:12px 0;">
+                        <label style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.8px; display:block; margin-bottom:8px;">Награды</label>
+                        <div id="promoRewardsContainer">
+                            <div class="form-row" style="margin-top:8px;">
+                                <div class="form-group">
+                                    <select id="pRewardType" style="width:100%;">
+                                        <option value="gold">🪙 Золото</option>
+                                        <option value="souls">✨ Осколки</option>
+                                        <option value="vip">⭐ VIP (дней)</option>
+                                        <option value="premium">👑 Премиум (дней)</option>
+                                        <option value="level">📊 Уровни</option>
+                                        <option value="item">🎁 Предмет</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <input type="text" id="pRewardValue" placeholder="Количество или ID предмета">
+                                </div>
+                                <button type="button" class="btn btn-neon btn-sm" onclick="addPromoReward()">➕ Добавить</button>
+                            </div>
+                        </div>
+                        <div id="promoRewardsList" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold" style="margin-top:12px; width:100%; padding:14px; font-size:1rem;">💾 Создать промокод</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ===== ПАНЕЛЬ: ПОЛЬЗОВАТЕЛИ ===== -->
+        <div class="tab-panel active" id="tab-users">
+            <div class="panel">
+                <div class="panel-title">
+                    👥 Пользователи
+                    <span class="badge neon" id="userCountBadge">0</span>
+                    <div class="panel-actions">
+                        <button class="btn btn-primary btn-sm" onclick="refreshUsers()">🔄 Обновить</button>
+                        <button class="btn btn-gold btn-sm" onclick="showGiveAllModal()">🎁 Выдать всем</button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Имя</th>
+                                <th>Уровень</th>
+                                <th>Золото</th>
+                                <th>Осколки</th>
+                                <th>Гильдия</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Панель выбранного пользователя -->
+            <div class="panel" id="userPanel" style="display:none;">
+                <div class="panel-title">
+                    👤 <span id="selectedUsername">Пользователь</span>
+                    <span class="badge gold" id="userStatusBadge">Онлайн</span>
+                    <div class="panel-actions">
+                        <button class="btn btn-danger btn-sm" id="banBtn" onclick="openBanModal()">🔨 Забанить</button>
+                        <button class="btn btn-success btn-sm" id="unbanBtn" onclick="unbanUser()" style="display:none;">✅ Разбанить</button>
+                    </div>
+                </div>
+
+                <div id="userDataDisplay" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap:12px; margin-bottom:16px;">
+                    <div><strong>📊 Уровень:</strong> <span id="udLevel">-</span></div>
+                    <div><strong>🪙 Золото:</strong> <span id="udGold">-</span></div>
+                    <div><strong>✨ Осколки:</strong> <span id="udSouls">-</span></div>
+                    <div><strong>📈 Опыт:</strong> <span id="udXp">-</span></div>
+                    <div><strong>⚡ Очки талантов:</strong> <span id="udTalentPoints">-</span></div>
+                    <div><strong>🏛️ Гильдия:</strong> <span id="udGuild">-</span></div>
+                    <div><strong>📅 Создан:</strong> <span id="udCreated">-</span></div>
+                    <div><strong>🕐 Последний визит:</strong> <span id="udLastSeen">-</span></div>
+                </div>
+
+                <hr style="border-color:rgba(255,255,255,0.03); margin:12px 0;">
+
+                <div class="panel-title" style="font-size:0.9rem;">🎁 Выдача</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Тип</label>
+                        <select id="giveType" onchange="toggleGiveItem()">
+                            <option value="gold">Золото</option>
+                            <option value="level">Уровень</option>
+                            <option value="xp">Опыт</option>
+                            <option value="talentPoints">Очки талантов</option>
+                            <option value="souls">Осколки души</option>
+                            <option value="item">Предмет из магазина</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="giveValueGroup">
+                        <label>Количество</label>
+                        <input type="number" id="giveValue" value="10" min="1">
+                    </div>
+                    <div class="form-group" id="giveItemGroup" style="display:none;">
+                        <label>Предмет</label>
+                        <select id="giveItemSelect"></select>
+                    </div>
+                    <button class="btn btn-gold" onclick="giveToUser()">🎁 Выдать</button>
+                </div>
+
+                <hr style="border-color:rgba(255,255,255,0.03); margin:16px 0;">
+
+                <div class="panel-title" style="font-size:0.9rem;">📋 Действия</div>
+                <div class="form-row">
+                    <button class="btn btn-danger" onclick="resetUser()">🔄 Сбросить прогресс</button>
+                    <button class="btn btn-primary" onclick="editUserData()">✏️ Редактировать</button>
+                </div>
+                
+                <!-- ===== УПРАВЛЕНИЕ СТАТУСАМИ ===== -->
+                <hr style="border-color:rgba(255,255,255,0.03); margin:16px 0;">
+
+                <div class="panel-title" style="font-size:0.9rem;">⭐ Управление статусами</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Статус</label>
+                        <select id="statusType">
+                            <option value="vip">⭐ VIP</option>
+                            <option value="premium">👑 Премиум</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Действие</label>
+                        <select id="statusAction">
+                            <option value="add">➕ Добавить</option>
+                            <option value="remove">➖ Удалить</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="statusDurationGroup">
+                        <label>Длительность (дней)</label>
+                        <input type="number" id="statusDuration" value="7" min="1" max="365">
+                    </div>
+                    <button class="btn btn-gold" onclick="manageUserStatus()">⭐ Применить</button>
+                </div>
+
+                <div style="display:flex; gap:12px; margin-top:8px; flex-wrap:wrap;">
+                    <span style="font-size:0.75rem; color:var(--text-muted);">Текущие статусы:</span>
+                    <span id="userCurrentVip" style="font-size:0.8rem; color:var(--accent-gold);">VIP: Неактивен</span>
+                    <span id="userCurrentPremium" style="font-size:0.8rem; color:var(--accent-neon);">Премиум: Неактивен</span>
+                </div>
+
+                <!-- ===== УПРАВЛЕНИЕ РЕЙТИНГОМ ===== -->
+                <hr style="border-color:rgba(255,255,255,0.03); margin:16px 0;">
+
+                <div class="panel-title" style="font-size:0.9rem;">🏆 Управление рейтингом</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Действие</label>
+                        <select id="arenaAction">
+                            <option value="add">➕ Добавить</option>
+                            <option value="remove">➖ Отнять</option>
+                            <option value="set">🎯 Установить</option>
+                            <option value="reset">🔄 Сбросить</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="arenaValueGroup">
+                        <label>Количество</label>
+                        <input type="number" id="arenaValue" value="10" min="1">
+                    </div>
+                    <button class="btn btn-gold" onclick="manageArenaRating()">🏆 Применить</button>
+                </div>
+
+                <div style="display:flex; gap:12px; margin-top:8px; flex-wrap:wrap;">
+                    <span style="font-size:0.75rem; color:var(--text-muted);">Текущий рейтинг:</span>
+                    <span id="userArenaRating" style="font-size:0.8rem; color:var(--accent-gold);">—</span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ===== ПАНЕЛЬ: ГИЛЬДИИ ===== -->
+        <div class="tab-panel" id="tab-guilds">
+            <div class="panel">
+                <div class="panel-title">
+                    🏛️ Гильдии
+                    <span class="badge gold" id="guildCountBadge">0</span>
+                    <div class="panel-actions">
+                        <button class="btn btn-primary btn-sm" onclick="refreshGuilds()">🔄 Обновить</button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Эмодзи</th>
+                                <th>Название</th>
+                                <th>Владелец</th>
+                                <th>Участников</th>
+                                <th>Уровень</th>
+                                <th>Казна</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="guildsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Панель выбранной гильдии -->
+            <div class="panel" id="guildPanel" style="display:none;">
+                <div class="panel-title">
+                    🏛️ <span id="selectedGuildName">Гильдия</span>
+                    <span class="badge gold" id="guildStatusBadge">Активна</span>
+                    <div class="panel-actions">
+                        <button class="btn btn-danger btn-sm" onclick="deleteGuild()">🗑️ Удалить гильдию</button>
+                    </div>
+                </div>
+
+                <div id="guildDataDisplay" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap:12px; margin-bottom:16px;">
+                    <div><strong>👑 Владелец:</strong> <span id="gdOwner">-</span></div>
+                    <div><strong>👥 Участников:</strong> <span id="gdMembers">-</span></div>
+                    <div><strong>📈 Уровень:</strong> <span id="gdLevel">-</span></div>
+                    <div><strong>✨ Опыт:</strong> <span id="gdXp">-</span></div>
+                    <div><strong>🪙 Казна:</strong> <span id="gdGold">-</span></div>
+                    <div><strong>📦 Пожертвований:</strong> <span id="gdDonations">-</span></div>
+                    <div><strong>📅 Создана:</strong> <span id="gdCreated">-</span></div>
+                </div>
+
+                <hr style="border-color:rgba(255,255,255,0.03); margin:12px 0;">
+
+                <div class="panel-title" style="font-size:0.9rem;">💰 Управление казной</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Действие</label>
+                        <select id="guildGoldAction">
+                            <option value="add">➕ Добавить</option>
+                            <option value="remove">➖ Отнять</option>
+                            <option value="set">🎯 Установить</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Сумма</label>
+                        <input type="number" id="guildGoldAmount" value="1000" min="1">
+                    </div>
+                    <button class="btn btn-gold" onclick="manageGuildGold()">💰 Применить</button>
+                </div>
+
+                <hr style="border-color:rgba(255,255,255,0.03); margin:16px 0;">
+
+                <div class="panel-title" style="font-size:0.9rem;">👥 Управление участниками</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Игрок</label>
+                        <select id="guildMemberSelect">
+                            <option value="">— Выберите игрока —</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-danger" onclick="kickFromGuild()">✕ Исключить</button>
+                    <button class="btn btn-gold" onclick="setGuildOwner()">👑 Сделать владельцем</button>
+                </div>
+
+                <hr style="border-color:rgba(255,255,255,0.03); margin:16px 0;">
+
+                <div class="panel-title" style="font-size:0.9rem;">🏷️ Теги и ранги</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Игрок</label>
+                        <select id="guildTagPlayer">
+                            <option value="">— Выберите игрока —</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Тег</label>
+                        <input type="text" id="guildTagValue" placeholder="Тег" maxlength="20">
+                    </div>
+                    <button class="btn btn-neon" onclick="setGuildTag()">🏷️ Установить</button>
+                    <button class="btn btn-danger" onclick="removeGuildTag()">✕ Удалить</button>
+                </div>
+
+                <div class="form-row" style="margin-top:8px;">
+                    <div class="form-group">
+                        <label>Ранг</label>
+                        <select id="guildRankSelect">
+                            <option value="Новичок">Новичок</option>
+                            <option value="Участник">Участник</option>
+                            <option value="Ветеран">Ветеран</option>
+                            <option value="Старейшина">Старейшина</option>
+                            <option value="Заместитель">Заместитель</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Игрок</label>
+                        <select id="guildRankPlayer">
+                            <option value="">— Выберите игрока —</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-neon" onclick="setGuildRank()">🎖️ Установить ранг</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== ПАНЕЛЬ: МАГАЗИН ===== -->
+        <div class="tab-panel" id="tab-shop">
+            <div class="panel">
+                <div class="panel-title">
+                    🏪 Товары магазина
+                    <span class="badge neon" id="shopCountBadge">0</span>
+                    <div class="panel-actions">
+                        <button class="btn btn-primary btn-sm" onclick="openAddItemModal()">➕ Добавить товар</button>
+                        <button class="btn btn-gold btn-sm" onclick="refreshShop()">🔄 Обновить</button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Название</th>
+                                <th>Категория</th>
+                                <th>Цена</th>
+                                <th>Качество</th>
+                                <th>Стат</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shopTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== ПАНЕЛЬ: УПРАВЛЕНИЕ ===== -->
+        <div class="tab-panel" id="tab-server">
+            <div class="panel">
+                <div class="panel-title">
+                    ⚙️ Управление сервером
+                    <span class="badge gold">Admin</span>
+                </div>
+
+                <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap:16px;">
+                    <div style="background:rgba(255,255,255,0.01); border:1px solid rgba(255,255,255,0.03); border-radius:var(--radius-sub); padding:20px;">
+                        <h4 style="margin-bottom:12px; color:#fff;">📊 Система</h4>
+                        <button class="btn btn-primary" onclick="clearCache()" style="width:100%; margin-bottom:8px;">🗑️ Очистить кэш</button>
+                        <button class="btn btn-danger" onclick="resetAll()" style="width:100%;">⚠️ Сбросить всё</button>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.01); border:1px solid rgba(255,255,255,0.03); border-radius:var(--radius-sub); padding:20px;">
+                        <h4 style="margin-bottom:12px; color:#fff;">📋 Логи</h4>
+                        <button class="btn btn-neon" onclick="viewLogs()" style="width:100%;">📄 Показать логи</button>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.01); border:1px solid rgba(255,255,255,0.03); border-radius:var(--radius-sub); padding:20px;">
+                        <h4 style="margin-bottom:12px; color:#fff;">📈 Статистика</h4>
+                        <button class="btn btn-gold" onclick="exportStats()" style="width:100%;">📊 Экспорт статистики</button>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.01); border:1px solid rgba(255,255,255,0.03); border-radius:var(--radius-sub); padding:20px;">
+                        <h4 style="margin-bottom:12px; color:#fff;">🎮 Игровые события</h4>
+                        <button class="btn btn-primary" onclick="startGlobalEvent()" style="width:100%;">🎉 Запустить событие</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    
+    <!-- ===== ПАНЕЛЬ: ОБНОВЛЕНИЯ ===== -->
+    <div class="tab-panel" id="tab-updates">
+        <div class="panel">
+            <div class="panel-title">
+                📋 Управление обновлениями
+                <span class="badge gold" id="updatesCount">0</span>
+                <div class="panel-actions">
+                    <button class="btn btn-primary btn-sm" onclick="openAddUpdateModal()">➕ Добавить</button>
+                    <button class="btn btn-gold btn-sm" onclick="loadUpdatesAdmin()">🔄 Обновить</button>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Версия</th>
+                            <th>Название</th>
+                            <th>Дата</th>
+                            <th>Теги</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="updatesTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== МОДАЛКА: ДОБАВЛЕНИЕ/РЕДАКТИРОВАНИЕ ОБНОВЛЕНИЯ ===== -->
+    <div class="modal-overlay" id="updateModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeUpdateModal()">✕</button>
+            <div class="modal-title" id="updateModalTitle">📋 Добавить обновление</div>
+            <div class="modal-subtitle" id="updateModalSubtitle">Заполните поля для создания новой записи</div>
+            <form id="updateForm" onsubmit="saveUpdate(event)">
+                <input type="hidden" id="editUpdateVersion">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Номер версии</label>
+                        <input type="number" id="uVersion" required min="1" placeholder="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Название</label>
+                        <input type="text" id="uTitle" required placeholder="Название обновления">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Описание</label>
+                        <textarea id="uDescription" rows="4" placeholder="Подробное описание обновления..."></textarea>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Теги (через запятую)</label>
+                        <input type="text" id="uTags" placeholder="feature, fix, balance, visual">
+                        <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">
+                            Доступные теги: feature, fix, balance, visual
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-gold" style="margin-top:16px; width:100%; padding:14px; font-size:1rem;">💾 Сохранить</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== МОДАЛКА: ДОБАВЛЕНИЕ/РЕДАКТИРОВАНИЕ ТОВАРА ===== -->
+    <div class="modal-overlay" id="itemModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeItemModal()">✕</button>
+            <div class="modal-title" id="itemModalTitle">Добавить товар</div>
+            <div class="modal-subtitle" id="itemModalSubtitle">Заполните поля для создания нового предмета</div>
+            <form id="itemForm" onsubmit="saveItem(event)">
+                <input type="hidden" id="editItemId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>ID (уникальный)</label>
+                        <input type="text" id="fId" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Название</label>
+                        <input type="text" id="fName" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Категория</label>
+                        <select id="fCategory" onchange="toggleEggFields()">
+                            <option value="weapon">⚔️ Оружие</option>
+                            <option value="body">🛡️ Нагрудник</option>
+                            <option value="legs">👖 Поножи</option>
+                            <option value="boots">👢 Ботинки</option>
+                            <option value="helm">⛑️ Шлем</option>
+                            <option value="ring">💍 Кольцо</option>
+                            <option value="artifact">🔮 Артефакт</option>
+                            <option value="egg">🥚 Яйцо</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Цена</label>
+                        <input type="number" id="fPrice" required min="1" value="50">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Качество</label>
+                        <select id="fQuality">
+                            <option value="common">Обычный</option>
+                            <option value="rare">Редкий</option>
+                            <option value="epic">Эпический</option>
+                            <option value="legendary">Легендарный</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Цвет (hex)</label>
+                        <input type="text" id="fColor" value="#ffffff">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Стат (число)</label>
+                        <input type="number" id="fStat" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Тип стата</label>
+                        <select id="fStatType">
+                            <option value="atk">⚔️ Атака</option>
+                            <option value="hp">❤️ HP</option>
+                            <option value="none">Нет</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Описание</label>
+                        <input type="text" id="fDescription" placeholder="Краткое описание">
+                    </div>
+                </div>
+                <div class="form-row" id="eggPetsRow" style="display:none;">
+                    <div class="form-group">
+                        <label>Питомцы в яйце (через запятую: имя,эмодзи,бонус; ...)</label>
+                        <input type="text" id="fPets" placeholder="Цыплёнок,🐣,+5 HP; Хомяк,🐹,+3 Атака">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-gold" style="margin-top:16px; width:100%; padding:14px; font-size:1rem;">💾 Сохранить</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== МОДАЛКА: БАН ===== -->
+    <div class="modal-overlay" id="banModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeBanModal()">✕</button>
+            <div class="modal-title">🔨 Бан пользователя</div>
+            <div class="modal-subtitle" id="banModalSubtitle">Выберите параметры блокировки</div>
+
+            <div class="form-group">
+                <label>Причина бана</label>
+                <input type="text" id="banReason" placeholder="Нарушение правил..." value="Нарушение правил">
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:10px; margin-top:10px;">
+                <div class="form-group">
+                    <label>Дни</label>
+                    <input type="number" id="banDays" value="0" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Часы</label>
+                    <input type="number" id="banHours" value="0" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Минуты</label>
+                    <input type="number" id="banMinutes" value="0" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Секунды</label>
+                    <input type="number" id="banSeconds" value="0" min="0">
+                </div>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:16px;">
+                <button class="btn btn-danger" onclick="banUser(false)" style="flex:1;">⛔ Навсегда</button>
+                <button class="btn btn-gold" onclick="banUser(true)" style="flex:1;">⏱️ На время</button>
+            </div>
+            <button class="btn" onclick="closeBanModal()" style="width:100%; margin-top:10px;">Отмена</button>
+        </div>
+    </div>
+
+    <!-- ===== МОДАЛКА: ВЫДАТЬ ВСЕМ ===== -->
+    <div class="modal-overlay" id="giveAllModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeGiveAllModal()">✕</button>
+            <div class="modal-title">🎁 Выдать всем</div>
+            <div class="modal-subtitle">Выдать ресурсы всем пользователям</div>
+            <div class="form-group">
+                <label>Тип</label>
+                <select id="giveAllType">
+                    <option value="gold">🪙 Золото</option>
+                    <option value="souls">✨ Осколки души</option>
+                    <option value="level">📊 Уровень</option>
+                    <option value="xp">📈 Опыт</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Количество</label>
+                <input type="number" id="giveAllAmount" value="100" min="1">
+            </div>
+            <button class="btn btn-gold" onclick="giveAll()" style="width:100%; margin-top:12px;">🎁 Выдать всем</button>
+        </div>
+    </div>
+
+    <!-- ===== МОДАЛКА: РЕДАКТИРОВАНИЕ ПОЛЬЗОВАТЕЛЯ ===== -->
+    <div class="modal-overlay" id="editUserModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeEditUserModal()">✕</button>
+            <div class="modal-title">✏️ Редактировать пользователя</div>
+            <div class="modal-subtitle">Измените данные пользователя</div>
+            <div id="editUserFields"></div>
+            <button class="btn btn-gold" onclick="saveUserEdit()" style="width:100%; margin-top:12px;">💾 Сохранить</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
+        // ============================================================
+        let adminToken = localStorage.getItem('adminToken');
+        let selectedUser = null;
+        let selectedGuild = null;
+        let selectedGuildId = null;
+        let shopItems = [];
+        let allUsers = [];
+        let allGuilds = {};
+        let editingUserData = null;
+
+        // ============================================================
+        //  АВТОРИЗАЦИЯ
+        // ============================================================
+        async function loginAdmin() {
+            if (adminToken) {
+                try {
+                    const resp = await fetch('/api/users', {
+                        headers: { 'Authorization': 'Bearer ' + adminToken }
+                    });
+                    if (resp.status === 401) {
+                        adminToken = null;
+                        localStorage.removeItem('adminToken');
+                        showLoginModal();
+                    } else {
+                        initAdmin();
+                    }
+                } catch(e) {
+                    adminToken = null;
+                    localStorage.removeItem('adminToken');
+                    showLoginModal();
+                }
+            } else {
+                showLoginModal();
+            }
+        }
+
+        function showLoginModal() {
+            const login = prompt('Введите логин администратора:');
+            if (login === null) { window.location.href = 'index.html'; return; }
+            const password = prompt('Введите пароль:');
+            if (password === null) { window.location.href = 'index.html'; return; }
+            fetch('/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ login, password })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    adminToken = data.token;
+                    localStorage.setItem('adminToken', adminToken);
+                    initAdmin();
+                } else {
+                    alert('Неверный логин или пароль');
+                    showLoginModal();
+                }
+            })
+            .catch(() => {
+                alert('Ошибка соединения с сервером');
+                showLoginModal();
+            });
+        }
+
+        function logout() {
+            localStorage.removeItem('adminToken');
+            window.location.href = 'index.html';
+        }
+
+        // ============================================================
+        //  ИНИЦИАЛИЗАЦИЯ
+        // ============================================================
+        async function initAdmin() {
+            await loadUsers();
+            await loadGuilds();
+            await loadShopItems();
+            loadItemSelect();
+            setupTabs();
+            updateStats();
+        }
+
+        // ============================================================
+        //  НАСТРОЙКА ВКЛАДОК
+        // ============================================================
+        function setupTabs() {
+            document.querySelectorAll('.tab-admin').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.tab-admin').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    const tabId = this.dataset.tab;
+                    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                    document.getElementById(`tab-${tabId}`).classList.add('active');
+                });
+            });
+        }
+
+        // ============================================================
+        //  ОБНОВЛЕНИЕ СТАТИСТИКИ
+        // ============================================================
+        function updateStats() {
+            const users = allUsers || [];
+            const guilds = Object.values(allGuilds || {});
+            const online = users.filter(u => u.online).length;
+            const banned = users.filter(u => u.banned).length;
+            const totalGold = users.reduce((sum, u) => sum + (u.gold || 0), 0);
+
+            document.getElementById('statUsers').textContent = users.length;
+            document.getElementById('statGuilds').textContent = guilds.length;
+            document.getElementById('statOnline').textContent = online;
+            document.getElementById('statBanned').textContent = banned;
+            document.getElementById('statShopItems').textContent = shopItems.length;
+            document.getElementById('statTotalGold').textContent = totalGold.toLocaleString();
+
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('totalGuilds').textContent = guilds.length;
+            document.getElementById('onlineUsers').textContent = online;
+        }
+
+        // ============================================================
+        //  ЗАГРУЗКА ПОЛЬЗОВАТЕЛЕЙ
+        // ============================================================
+        async function loadUsers() {
+            try {
+                const resp = await fetch('/api/users', {
+                    headers: { 'Authorization': 'Bearer ' + adminToken }
+                });
+                if (resp.status === 401) { logout(); return; }
+                const data = await resp.json();
+                if (data.success) {
+                    allUsers = data.users;
+                    renderUsers(data.users);
+                    updateStats();
+                }
+            } catch(e) {
+                console.error('Ошибка загрузки пользователей', e);
+            }
+        }
+
+        function renderUsers(users) {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+            document.getElementById('userCountBadge').textContent = users.length;
+
+            users.forEach(u => {
+                const tr = document.createElement('tr');
+                const statusClass = u.banned ? 'status-banned' : (u.online ? 'status-online' : 'status-offline');
+                const statusText = u.banned ? '⛔ Забанен' : (u.online ? '🟢 Онлайн' : '⚫ Офлайн');
+
+                // Находим гильдию пользователя
+                let guildName = '—';
+                for (let gid in allGuilds) {
+                    if (allGuilds[gid].members && allGuilds[gid].members.includes(u.username)) {
+                        guildName = allGuilds[gid].name;
+                        break;
+                    }
+                }
+
+                tr.innerHTML = `
+                    <td><strong>${u.username}</strong></td>
+                    <td>${u.level || 1}</td>
+                    <td>${(u.gold || 0).toLocaleString()}</td>
+                    <td>${u.souls || 0}</td>
+                    <td>${guildName}</td>
+                    <td class="${statusClass}">${statusText}</td>
+                    <td>
+                        <button class="btn btn-neon btn-sm" onclick="selectUser('${u.username}')">👤 Выбрать</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function refreshUsers() {
+            loadUsers();
+            showNotification('🔄', 'Пользователи обновлены', 'info');
+        }
+
+        // ============================================================
+        //  ВЫБОР ПОЛЬЗОВАТЕЛЯ
+        // ============================================================
+        async function selectUser(username) {
+            selectedUser = username;
+            document.getElementById('selectedUsername').textContent = username;
+            document.getElementById('userPanel').style.display = 'block';
+
+            try {
+                const resp = await fetch(`/api/users/${username}`, {
+                    headers: { 'Authorization': 'Bearer ' + adminToken }
+                });
+                const data = await resp.json();
+                if (data.success) {
+                    const u = data.user;
+                    document.getElementById('udLevel').textContent = u.level || 1;
+                    document.getElementById('udGold').textContent = (u.gold || 0).toLocaleString();
+                    document.getElementById('udSouls').textContent = u.souls || 0;
+                    document.getElementById('udXp').textContent = u.xp || 0;
+                    document.getElementById('udTalentPoints').textContent = u.talentPoints || 0;
+                    document.getElementById('udCreated').textContent = u.createdAt ? new Date(u.createdAt).toLocaleString() : '-';
+                    document.getElementById('udLastSeen').textContent = u.lastSeen ? new Date(u.lastSeen).toLocaleString() : '-';
+
+                    // Гильдия
+                    let guildName = '—';
+                    for (let gid in allGuilds) {
+                        if (allGuilds[gid].members && allGuilds[gid].members.includes(username)) {
+                            guildName = allGuilds[gid].name;
+                            break;
+                        }
+                    }
+                    document.getElementById('udGuild').textContent = guildName;
+
+                    const banBtn = document.getElementById('banBtn');
+                    const unbanBtn = document.getElementById('unbanBtn');
+                    const statusEl = document.getElementById('userStatusBadge');
+
+                    if (u.banned) {
+                        banBtn.style.display = 'none';
+                        unbanBtn.style.display = 'inline-block';
+                        statusEl.textContent = '⛔ Забанен';
+                        statusEl.className = 'badge pink';
+                    } else {
+                        banBtn.style.display = 'inline-block';
+                        unbanBtn.style.display = 'none';
+                        statusEl.textContent = u.online ? '🟢 Онлайн' : '⚫ Офлайн';
+                        statusEl.className = 'badge gold';
+                    }
+
+                    // ===== ОБНОВЛЯЕМ ОТОБРАЖЕНИЕ СТАТУСОВ =====
+                    updateUserStatusDisplay(username);
+                    
+                    // ===== ОБНОВЛЯЕМ ОТОБРАЖЕНИЕ РЕЙТИНГА =====
+                    updateArenaRatingDisplay(username);
+                }
+            } catch(e) {
+                console.error('Ошибка загрузки пользователя', e);
+            }
+        }
+
+        // ============================================================
+        //  ВЫДАЧА ПОЛЬЗОВАТЕЛЮ
+        // ============================================================
+        function toggleGiveItem() {
+            const type = document.getElementById('giveType').value;
+            document.getElementById('giveValueGroup').style.display = type === 'item' ? 'none' : 'block';
+            document.getElementById('giveItemGroup').style.display = type === 'item' ? 'block' : 'none';
+        }
+
+        function giveToUser() {
+            if (!selectedUser) {
+                showNotification('❌', 'Выберите пользователя', 'error');
+                return;
+            }
+            const type = document.getElementById('giveType').value;
+            let value = parseInt(document.getElementById('giveValue').value);
+            if (isNaN(value) || value < 1) value = 1;
+            let itemId = null;
+            if (type === 'item') {
+                itemId = document.getElementById('giveItemSelect').value;
+                if (!itemId) {
+                    showNotification('❌', 'Выберите предмет', 'error');
+                    return;
+                }
+            }
+            const payload = { type, value };
+            if (itemId) payload.itemId = itemId;
+
+            fetch(`/api/users/${selectedUser}/give`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅ Выдано', `Пользователю ${selectedUser} выдано ${value} ${type}`, 'success');
+                    selectUser(selectedUser);
+                    loadUsers();
+                } else {
+                    showNotification('❌ Ошибка', data.message || 'Не удалось выдать', 'error');
+                }
+            })
+            .catch(e => console.error(e));
+        }
+
+        // ============================================================
+        //  БАН/РАЗБАН
+        // ============================================================
+        function openBanModal() {
+            if (!selectedUser) return;
+            document.getElementById('banModalSubtitle').textContent = `Бан пользователя: ${selectedUser}`;
+            document.getElementById('banReason').value = 'Нарушение правил';
+            document.getElementById('banDays').value = 0;
+            document.getElementById('banHours').value = 0;
+            document.getElementById('banMinutes').value = 0;
+            document.getElementById('banSeconds').value = 0;
+            document.getElementById('banModal').classList.add('active');
+        }
+
+        function closeBanModal() {
+            document.getElementById('banModal').classList.remove('active');
+        }
+
+        function banUser(timed) {
+            if (!selectedUser) return;
+
+            const reason = document.getElementById('banReason').value.trim() || 'Нарушение правил';
+            let duration = 0;
+
+            if (timed) {
+                const days = parseInt(document.getElementById('banDays').value) || 0;
+                const hours = parseInt(document.getElementById('banHours').value) || 0;
+                const minutes = parseInt(document.getElementById('banMinutes').value) || 0;
+                const seconds = parseInt(document.getElementById('banSeconds').value) || 0;
+                duration = (days * 86400000) + (hours * 3600000) + (minutes * 60000) + (seconds * 1000);
+
+                if (duration === 0) {
+                    showNotification('⚠️', 'Укажите время бана', 'warning');
+                    return;
+                }
+            }
+
+            fetch(`/api/users/${selectedUser}/ban`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify({
+                    ban: true,
+                    reason: reason,
+                    duration: timed ? duration : null
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    const timeText = timed ? `на ${formatDuration(duration)}` : 'навсегда';
+                    showNotification('🔨 Забанен', `${selectedUser} забанен ${timeText}`, 'error');
+                    closeBanModal();
+                    selectUser(selectedUser);
+                    loadUsers();
+                } else {
+                    showNotification('❌', data.message || 'Не удалось забанить', 'error');
+                }
+            })
+            .catch(e => console.error(e));
+        }
+
+        function unbanUser() {
+            if (!selectedUser) return;
+
+            fetch(`/api/users/${selectedUser}/ban`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify({ ban: false, reason: null, duration: null })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅ Разбанен', `${selectedUser} разбанен`, 'success');
+                    selectUser(selectedUser);
+                    loadUsers();
+                } else {
+                    showNotification('❌', data.message || 'Не удалось разбанить', 'error');
+                }
+            })
+            .catch(e => console.error(e));
+        }
+
+        // ============================================================
+        //  ДОПОЛНИТЕЛЬНЫЕ ДЕЙСТВИЯ С ПОЛЬЗОВАТЕЛЕМ
+        // ============================================================
+        function resetUser() {
+            if (!selectedUser) return;
+            if (!confirm(`Сбросить прогресс пользователя ${selectedUser}? Это действие необратимо!`)) return;
+
+            showNotification('🔄', 'Сброс прогресса...', 'info');
+            // Здесь можно добавить логику сброса
+        }
+
+        function editUserData() {
+            if (!selectedUser) return;
+            // Открываем модалку редактирования
+            showNotification('✏️', 'Редактирование пользователя', 'info');
+        }
+
+        function showGiveAllModal() {
+            document.getElementById('giveAllModal').classList.add('active');
+        }
+
+        function closeGiveAllModal() {
+            document.getElementById('giveAllModal').classList.remove('active');
+        }
+
+        function giveAll() {
+            const type = document.getElementById('giveAllType').value;
+            const amount = parseInt(document.getElementById('giveAllAmount').value) || 100;
+            if (!confirm(`Выдать ${amount} ${type} всем ${allUsers.length} пользователям?`)) return;
+            
+            fetch('/api/admin/give-all', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify({ type, amount })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('🎁', data.message, 'success');
+                    closeGiveAllModal();
+                    loadUsers();
+                } else {
+                    showNotification('❌', data.message || 'Не удалось выдать', 'error');
+                }
+            })
+            .catch(e => showNotification('❌', 'Ошибка сервера', 'error'));
+        }
+
+        // ============================================================
+        //  ЗАГРУЗКА ГИЛЬДИЙ
+        // ============================================================
+        async function loadGuilds() {
+            try {
+                const resp = await fetch('/api/guilds');
+                const data = await resp.json();
+                if (data.success) {
+                    allGuilds = data.guilds || {};
+                    renderGuilds(allGuilds);
+                    updateStats();
+                }
+            } catch(e) {
+                console.error('Ошибка загрузки гильдий', e);
+            }
+        }
+
+        function renderGuilds(guilds) {
+            const tbody = document.getElementById('guildsTableBody');
+            tbody.innerHTML = '';
+            const guildList = Object.values(guilds);
+            document.getElementById('guildCountBadge').textContent = guildList.length;
+
+            if (guildList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-muted);">🏛️ Нет созданных гильдий</td></tr>`;
+                return;
+            }
+
+            guildList.forEach(g => {
+                const tr = document.createElement('tr');
+                tr.className = 'guild-row';
+                tr.innerHTML = `
+                    <td class="guild-emoji">${g.emoji || '⚔️'}</td>
+                    <td><strong>${g.name}</strong></td>
+                    <td>${g.owner}</td>
+                    <td>${g.members ? g.members.length : 0}</td>
+                    <td>⭐ ${g.level || 1}</td>
+                    <td>${(g.gold || 0).toLocaleString()} 🪙</td>
+                    <td>
+                        <button class="btn btn-neon btn-sm" onclick="selectGuild('${g.id}')">🏛️ Управлять</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function refreshGuilds() {
+            loadGuilds();
+            showNotification('🔄', 'Гильдии обновлены', 'info');
+        }
+
+        // ============================================================
+        //  ВЫБОР ГИЛЬДИИ
+        // ============================================================
+        function selectGuild(guildId) {
+            selectedGuildId = guildId;
+            selectedGuild = allGuilds[guildId];
+            if (!selectedGuild) {
+                showNotification('❌', 'Гильдия не найдена', 'error');
+                return;
+            }
+
+            document.getElementById('selectedGuildName').textContent = `${selectedGuild.emoji || '⚔️'} ${selectedGuild.name}`;
+            document.getElementById('guildPanel').style.display = 'block';
+
+            // Основная информация
+            document.getElementById('gdOwner').textContent = selectedGuild.owner;
+            document.getElementById('gdMembers').textContent = selectedGuild.members ? selectedGuild.members.length : 0;
+            document.getElementById('gdLevel').textContent = selectedGuild.level || 1;
+            document.getElementById('gdXp').textContent = selectedGuild.xp || 0;
+            document.getElementById('gdGold').textContent = (selectedGuild.gold || 0).toLocaleString();
+            document.getElementById('gdDonations').textContent = selectedGuild.donations || 0;
+            document.getElementById('gdCreated').textContent = selectedGuild.createdAt ? new Date(selectedGuild.createdAt).toLocaleDateString() : '—';
+
+            // ===== ОБНОВЛЯЕМ ВЫПАДАЮЩИЕ СПИСКИ =====
+            const members = selectedGuild.members || [];
+            const selectIds = ['guildMemberSelect', 'guildTagPlayer', 'guildRankPlayer'];
+            
+            selectIds.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                if (!select) return;
+                
+                // Сохраняем текущее выбранное значение
+                const currentValue = select.value;
+                
+                // Очищаем select
+                select.innerHTML = '';
+                
+                // Добавляем пустой вариант
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.textContent = '— Выберите игрока —';
+                select.appendChild(defaultOption);
+                
+                // Добавляем участников
+                members.forEach(member => {
+                    const option = document.createElement('option');
+                    option.value = member;
+                    let label = member;
+                    if (member === selectedGuild.owner) {
+                        label += ' 👑 (Владелец)';
+                    }
+                    // Добавляем тег если есть
+                    if (selectedGuild.tags && selectedGuild.tags[member]) {
+                        label += ` 🏷️${selectedGuild.tags[member]}`;
+                    }
+                    // Добавляем ранг если есть
+                    if (selectedGuild.ranks && selectedGuild.ranks[member]) {
+                        label += ` 🎖️${selectedGuild.ranks[member]}`;
+                    }
+                    option.textContent = label;
+                    if (member === currentValue) {
+                        option.selected = true;
+                    }
+                    select.appendChild(option);
+                });
+            });
+
+            // Сбрасываем поля ввода тега и ранга
+            document.getElementById('guildTagValue').value = '';
+            document.getElementById('guildRankSelect').value = 'Участник';
+        }
+
+        // ============================================================
+        //  УПРАВЛЕНИЕ ГИЛЬДИЕЙ
+        // ============================================================
+        function deleteGuild() {
+            if (!selectedGuildId || !selectedGuild) return;
+            if (!confirm(`Удалить гильдию "${selectedGuild.name}" и разогнать всех участников?`)) return;
+            
+            fetch(`/api/admin/guilds/${selectedGuildId}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': 'Bearer ' + adminToken }
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('🗑️', `Гильдия ${selectedGuild.name} удалена`, 'error');
+                    document.getElementById('guildPanel').style.display = 'none';
+                    loadGuilds();
+                } else {
+                    showNotification('❌', data.message || 'Не удалось удалить гильдию', 'error');
+                }
+            })
+            .catch(e => showNotification('❌', 'Ошибка сервера', 'error'));
+        }
+
+        function manageGuildGold() {
+            if (!selectedGuildId || !selectedGuild) return;
+            const action = document.getElementById('guildGoldAction').value;
+            const amount = parseInt(document.getElementById('guildGoldAmount').value) || 0;
+            if (amount <= 0) {
+                showNotification('❌', 'Введите корректную сумму', 'error');
+                return;
+            }
+            
+            fetch(`/api/admin/guilds/${selectedGuildId}/treasury`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify({ action, amount })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('💰', data.message, 'success');
+                    loadGuilds();
+                    selectGuild(selectedGuildId);
+                } else {
+                    showNotification('❌', data.message || 'Не удалось обновить казну', 'error');
+                }
+            })
+            .catch(e => showNotification('❌', 'Ошибка сервера', 'error'));
+        }
+
+        function kickFromGuild() {
+            if (!selectedGuildId || !selectedGuild) return;
+            const select = document.getElementById('guildMemberSelect');
+            const player = select.value;
+            
+            if (!player) {
+                showNotification('❌', 'Выберите игрока', 'error');
+                return;
+            }
+            if (player === selectedGuild.owner) {
+                showNotification('❌', 'Нельзя исключить владельца', 'error');
+                return;
+            }
+            if (!confirm(`Исключить игрока ${player} из гильдии?`)) return;
+            
+            fetch(`/api/admin/guilds/${selectedGuildId}/kick`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify({ username: player })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✕', data.message, 'info');
+                    loadGuilds();
+                    setTimeout(() => selectGuild(selectedGuildId), 300);
+                } else {
+                    showNotification('❌', data.message || 'Не удалось исключить', 'error');
+                }
+            })
+            .catch(e => showNotification('❌', 'Ошибка сервера', 'error'));
+        }
+
+        function setGuildOwner() {
+            if (!selectedGuildId || !selectedGuild) return;
+            const select = document.getElementById('guildMemberSelect');
+            const player = select.value;
+            
+            if (!player) {
+                showNotification('❌', 'Выберите игрока', 'error');
+                return;
+            }
+            if (!confirm(`Назначить ${player} владельцем гильдии?`)) return;
+            
+            fetch(`/api/admin/guilds/${selectedGuildId}/owner`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify({ username: player })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('👑', data.message, 'success');
+                    loadGuilds();
+                    setTimeout(() => selectGuild(selectedGuildId), 300);
+                } else {
+                    showNotification('❌', data.message || 'Не удалось назначить владельца', 'error');
+                }
+            })
+            .catch(e => showNotification('❌', 'Ошибка сервера', 'error'));
+        }
+
+        function setGuildTag() {
+            if (!selectedGuildId || !selectedGuild) return;
+            const select = document.getElementById('guildTagPlayer');
+            const player = select.value;
+            const tag = document.getElementById('guildTagValue').value.trim();
+            
+            if (!player) {
+                showNotification('❌', 'Выберите игрока', 'error');
+                return;
+            }
+            if (!tag) {
+                showNotification('❌', 'Введите тег', 'error');
+                return;
+            }
+            
+            fetch(`/api/admin/guilds/${selectedGuildId}/tag`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify({ username: player, tag: tag })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('🏷️', data.message, 'success');
+                    loadGuilds();
+                    setTimeout(() => selectGuild(selectedGuildId), 300);
+                } else {
+                    showNotification('❌', data.message || 'Не удалось установить тег', 'error');
+                }
+            })
+            .catch(e => showNotification('❌', 'Ошибка сервера', 'error'));
+        }
+
+        function removeGuildTag() {
+            if (!selectedGuildId || !selectedGuild) return;
+            const select = document.getElementById('guildTagPlayer');
+            const player = select.value;
+            
+            if (!player) {
+                showNotification('❌', 'Выберите игрока', 'error');
+                return;
+            }
+            if (!selectedGuild.tags || !selectedGuild.tags[player]) {
+                showNotification('❌', `У игрока ${player} нет тега`, 'error');
+                return;
+            }
+            
+            fetch(`/api/admin/guilds/${selectedGuildId}/tag`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify({ username: player, tag: '' })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('🏷️', data.message, 'info');
+                    loadGuilds();
+                    setTimeout(() => selectGuild(selectedGuildId), 300);
+                } else {
+                    showNotification('❌', data.message || 'Не удалось удалить тег', 'error');
+                }
+            })
+            .catch(e => showNotification('❌', 'Ошибка сервера', 'error'));
+        }
+
+        function setGuildRank() {
+            if (!selectedGuildId || !selectedGuild) return;
+            const select = document.getElementById('guildRankPlayer');
+            const player = select.value;
+            const rank = document.getElementById('guildRankSelect').value;
+            
+            if (!player) {
+                showNotification('❌', 'Выберите игрока', 'error');
+                return;
+            }
+            
+            fetch(`/api/admin/guilds/${selectedGuildId}/rank`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify({ username: player, rank: rank })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('🎖️', data.message, 'success');
+                    loadGuilds();
+                    setTimeout(() => selectGuild(selectedGuildId), 300);
+                } else {
+                    showNotification('❌', data.message || 'Не удалось установить ранг', 'error');
+                }
+            })
+            .catch(e => showNotification('❌', 'Ошибка сервера', 'error'));
+        }
+
+        // ============================================================
+        //  ТОВАРЫ МАГАЗИНА
+        // ============================================================
+        async function loadShopItems() {
+            try {
+                const resp = await fetch('/api/shop/items');
+                const data = await resp.json();
+                if (data.success) {
+                    shopItems = data.items || [];
+                    renderShopItems();
+                    loadItemSelect();
+                    updateStats();
+                }
+            } catch(e) {
+                console.error('Ошибка загрузки товаров', e);
+            }
+        }
+
+        function renderShopItems() {
+            const tbody = document.getElementById('shopTableBody');
+            tbody.innerHTML = '';
+            document.getElementById('shopCountBadge').textContent = shopItems.length;
+
+            if (shopItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-muted);">🏪 Нет товаров в магазине</td></tr>`;
+                return;
+            }
+
+            const qualityMap = { common: 'Обычный', rare: 'Редкий', epic: 'Эпический', legendary: 'Легендарный' };
+            shopItems.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><code style="font-size:0.75rem;color:var(--text-muted);">${item.id}</code></td>
+                    <td>${item.name}</td>
+                    <td>${item.category}</td>
+                    <td>${item.price || 0} 🪙</td>
+                    <td><span style="color:${item.color || '#fff'};">${qualityMap[item.quality] || item.quality}</span></td>
+                    <td>${item.stat || 0} ${item.statType === 'atk' ? '⚔️' : item.statType === 'hp' ? '❤️' : ''}</td>
+                    <td>
+                        <button class="btn btn-gold btn-sm" onclick="editItem('${item.id}')">✎</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteItem('${item.id}')">✕</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function loadItemSelect() {
+            const select = document.getElementById('giveItemSelect');
+            select.innerHTML = '';
+            shopItems.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.id;
+                opt.textContent = `${item.name} (${item.price || 0}🪙)`;
+                select.appendChild(opt);
+            });
+        }
+
+        function refreshShop() {
+            loadShopItems();
+            showNotification('🔄', 'Магазин обновлён', 'info');
+        }
+
+        // ============================================================
+        //  ДОБАВЛЕНИЕ/РЕДАКТИРОВАНИЕ ТОВАРА
+        // ============================================================
+        function openAddItemModal() {
+            document.getElementById('itemModalTitle').textContent = '➕ Добавить товар';
+            document.getElementById('itemModalSubtitle').textContent = 'Заполните поля для создания нового предмета';
+            document.getElementById('editItemId').value = '';
+            document.getElementById('itemForm').reset();
+            document.getElementById('fId').disabled = false;
+            document.getElementById('itemModal').classList.add('active');
+            toggleEggFields();
+        }
+
+        function editItem(id) {
+            const item = shopItems.find(i => i.id === id);
+            if (!item) return;
+            document.getElementById('itemModalTitle').textContent = '✏️ Редактировать товар';
+            document.getElementById('itemModalSubtitle').textContent = `Редактирование: ${item.name}`;
+            document.getElementById('editItemId').value = id;
+            document.getElementById('fId').value = item.id;
+            document.getElementById('fId').disabled = true;
+            document.getElementById('fName').value = item.name;
+            document.getElementById('fCategory').value = item.category || 'weapon';
+            document.getElementById('fPrice').value = item.price || 0;
+            document.getElementById('fQuality').value = item.quality || 'common';
+            document.getElementById('fColor').value = item.color || '#ffffff';
+            document.getElementById('fStat').value = item.stat || 0;
+            document.getElementById('fStatType').value = item.statType || 'none';
+            document.getElementById('fDescription').value = item.description || '';
+            if (item.isEgg && item.pets) {
+                const petsStr = item.pets.map(p => `${p.name},${p.emoji},${p.bonus}`).join('; ');
+                document.getElementById('fPets').value = petsStr;
+            } else {
+                document.getElementById('fPets').value = '';
+            }
+            document.getElementById('itemModal').classList.add('active');
+            toggleEggFields();
+        }
+
+        function closeItemModal() {
+            document.getElementById('itemModal').classList.remove('active');
+        }
+
+        function toggleEggFields() {
+            const category = document.getElementById('fCategory').value;
+            const row = document.getElementById('eggPetsRow');
+            row.style.display = category === 'egg' ? 'flex' : 'none';
+        }
+
+        function saveItem(event) {
+            event.preventDefault();
+            const id = document.getElementById('fId').value.trim();
+            const name = document.getElementById('fName').value.trim();
+            const category = document.getElementById('fCategory').value;
+            const price = parseInt(document.getElementById('fPrice').value);
+            const quality = document.getElementById('fQuality').value;
+            const color = document.getElementById('fColor').value;
+            const stat = parseInt(document.getElementById('fStat').value) || 0;
+            const statType = document.getElementById('fStatType').value;
+            const description = document.getElementById('fDescription').value.trim();
+            const isEgg = category === 'egg';
+            let pets = [];
+            if (isEgg) {
+                const petsRaw = document.getElementById('fPets').value.trim();
+                if (petsRaw) {
+                    pets = petsRaw.split(';').map(p => {
+                        const parts = p.split(',').map(s => s.trim());
+                        if (parts.length >= 3) {
+                            const statObj = {};
+                            const bonusText = parts[2];
+                            const numMatch = bonusText.match(/\d+/);
+                            if (numMatch) {
+                                const val = parseInt(numMatch[0]);
+                                if (bonusText.includes('Атака') || bonusText.includes('атака')) statObj.atk = val;
+                                else if (bonusText.includes('HP') || bonusText.includes('hp')) statObj.hp = val;
+                                else if (bonusText.includes('Золото') || bonusText.includes('золото')) statObj.gold = val;
+                                else if (bonusText.includes('Опыт') || bonusText.includes('опыт')) statObj.xp = val;
+                                else if (bonusText.includes('Блок') || bonusText.includes('блок')) statObj.block = val;
+                                else if (bonusText.includes('Крит')) statObj.crit = val;
+                                else if (bonusText.includes('Вампиризм')) statObj.vamp = val;
+                                else if (bonusText.includes('Отражение')) statObj.reflect = val;
+                                else if (bonusText.includes('Регенерация')) statObj.regen = val;
+                                else if (bonusText.includes('%')) {
+                                    if (bonusText.includes('Атака')) statObj.atk_pct = val;
+                                    else if (bonusText.includes('HP')) statObj.hp_pct = val;
+                                }
+                            }
+                            return { name: parts[0], emoji: parts[1], bonus: bonusText, stat: statObj };
+                        }
+                        return null;
+                    }).filter(p => p !== null);
+                }
+            }
+
+            const itemData = {
+                id, name, category, price, quality, color, stat, statType, description,
+                isEgg, pets,
+                sharpenable: !isEgg,
+                maxSharpen: isEgg ? 0 : 10
+            };
+
+            const isEdit = document.getElementById('editItemId').value !== '';
+            const url = isEdit ? `/api/shop/items/${id}` : '/api/shop/items';
+            const method = isEdit ? 'PUT' : 'POST';
+
+            fetch(url, {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify(itemData)
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅ Сохранено', 'Товар сохранён', 'success');
+                    closeItemModal();
+                    loadShopItems();
+                } else {
+                    showNotification('❌', data.message || 'Не удалось сохранить', 'error');
+                }
+            })
+            .catch(e => console.error(e));
+        }
+
+        function deleteItem(id) {
+            if (!confirm(`Удалить товар "${id}"?`)) return;
+            fetch(`/api/shop/items/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': 'Bearer ' + adminToken }
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅ Удалено', 'Товар удалён', 'success');
+                    loadShopItems();
+                } else {
+                    showNotification('❌', data.message || 'Не удалось удалить', 'error');
+                }
+            })
+            .catch(e => console.error(e));
+        }
+        
+        // ============================================================
+        //  УПРАВЛЕНИЕ ПРОМОКОДАМИ (АДМИН)
+        // ============================================================
+
+        let allPromocodes = [];
+        let promoRewards = [];
+
+        async function loadPromocodesAdmin() {
+            try {
+                const resp = await fetch('/api/admin/promocodes', {
+                    headers: { 'Authorization': 'Bearer ' + adminToken }
+                });
+                const data = await resp.json();
+                if (data.success) {
+                    allPromocodes = data.promocodes || [];
+                    renderPromocodesAdmin();
+                }
+            } catch(e) {
+                console.error('Ошибка загрузки промокодов:', e);
+            }
+        }
+
+        function renderPromocodesAdmin() {
+            const tbody = document.getElementById('promocodesTableBody');
+            tbody.innerHTML = '';
+            document.getElementById('promoCount').textContent = allPromocodes.length;
+
+            if (allPromocodes.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted);">🎫 Нет созданных промокодов</td></tr>`;
+                return;
+            }
+
+            allPromocodes.forEach(p => {
+                const tr = document.createElement('tr');
+                const used = p.usedBy ? p.usedBy.length : 0;
+                const maxUses = p.maxUses || '∞';
+                const isActive = !p.maxUses || used < p.maxUses;
+                const rewardText = p.reward.map(r => {
+                    if (r.type === 'gold') return `${r.amount}🪙`;
+                    if (r.type === 'souls') return `${r.amount}✨`;
+                    if (r.type === 'vip') return `⭐${r.duration}д`;
+                    if (r.type === 'premium') return `👑${r.duration}д`;
+                    if (r.type === 'level') return `📊+${r.amount}`;
+                    if (r.type === 'item') return `🎁${r.itemId}`;
+                    return r.type;
+                }).join(', ');
+
+                tr.innerHTML = `
+                    <td style="font-weight:700; color:var(--accent-gold); font-family:monospace;">${p.code}</td>
+                    <td style="font-size:0.85rem;">${rewardText}</td>
+                    <td>${used}</td>
+                    <td>${maxUses}</td>
+                    <td>${isActive ? '🟢 Активен' : '🔴 Исчерпан'}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" onclick="deletePromo('${p.code}')">✕</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openAddPromoModal() {
+            promoRewards = [];
+            document.getElementById('pCode').value = '';
+            document.getElementById('pMaxUses').value = '';
+            document.getElementById('promoRewardsList').innerHTML = '';
+            document.getElementById('promoModal').classList.add('active');
+        }
+
+        function closePromoModal() {
+            document.getElementById('promoModal').classList.remove('active');
+        }
+
+        function addPromoReward() {
+            const type = document.getElementById('pRewardType').value;
+            const value = document.getElementById('pRewardValue').value.trim();
+
+            if (!value) {
+                showNotification('❌', 'Введите значение', 'error');
+                return;
+            }
+
+            let reward = { type };
+            if (type === 'gold' || type === 'souls' || type === 'level') {
+                reward.amount = parseInt(value);
+                if (isNaN(reward.amount)) {
+                    showNotification('❌', 'Введите число', 'error');
+                    return;
+                }
+            } else if (type === 'vip' || type === 'premium') {
+                reward.duration = parseInt(value);
+                if (isNaN(reward.duration)) {
+                    showNotification('❌', 'Введите количество дней', 'error');
+                    return;
+                }
+            } else if (type === 'item') {
+                reward.itemId = value;
+            }
+
+            promoRewards.push(reward);
+            document.getElementById('pRewardValue').value = '';
+            renderPromoRewards();
+        }
+
+        function renderPromoRewards() {
+            const container = document.getElementById('promoRewardsList');
+            container.innerHTML = '';
+            promoRewards.forEach((r, i) => {
+                const el = document.createElement('span');
+                el.style.cssText = 'padding:4px 14px; border-radius:20px; background:rgba(255,215,0,0.05); border:1px solid rgba(255,215,0,0.08); font-size:0.8rem; color:var(--accent-gold); display:inline-flex; align-items:center; gap:6px;';
+                let text = '';
+                if (r.type === 'gold') text = `🪙 ${r.amount}`;
+                else if (r.type === 'souls') text = `✨ ${r.amount}`;
+                else if (r.type === 'vip') text = `⭐ ${r.duration}д`;
+                else if (r.type === 'premium') text = `👑 ${r.duration}д`;
+                else if (r.type === 'level') text = `📊 +${r.amount}`;
+                else if (r.type === 'item') text = `🎁 ${r.itemId}`;
+                el.innerHTML = `${text} <span onclick="removePromoReward(${i})" style="cursor:pointer; color:var(--accent-pink);">✕</span>`;
+                container.appendChild(el);
+            });
+        }
+
+        function removePromoReward(index) {
+            promoRewards.splice(index, 1);
+            renderPromoRewards();
+        }
+
+        function savePromo(event) {
+            event.preventDefault();
+            const code = document.getElementById('pCode').value.trim().toUpperCase();
+            const maxUses = document.getElementById('pMaxUses').value ? parseInt(document.getElementById('pMaxUses').value) : null;
+
+            if (!code) {
+                showNotification('❌', 'Введите код', 'error');
+                return;
+            }
+            if (promoRewards.length === 0) {
+                showNotification('❌', 'Добавьте хотя бы одну награду', 'error');
+                return;
+            }
+
+            fetch('/api/admin/promocodes', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify({
+                    code: code,
+                    reward: promoRewards,
+                    maxUses: maxUses,
+                    expires: null
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅', data.message, 'success');
+                    closePromoModal();
+                    loadPromocodesAdmin();
+                } else {
+                    showNotification('❌', data.message || 'Не удалось создать', 'error');
+                }
+            })
+            .catch(e => showNotification('❌', 'Ошибка сервера', 'error'));
+        }
+
+        function deletePromo(code) {
+            if (!confirm(`Удалить промокод "${code}"?`)) return;
+
+            fetch(`/api/admin/promocodes/${code}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': 'Bearer ' + adminToken }
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅', data.message, 'success');
+                    loadPromocodesAdmin();
+                } else {
+                    showNotification('❌', data.message || 'Не удалось удалить', 'error');
+                }
+            })
+            .catch(e => showNotification('❌', 'Ошибка сервера', 'error'));
+        }
+
+        // ============================================================
+        //  УПРАВЛЕНИЕ СЕРВЕРОМ
+        // ============================================================
+        function clearCache() {
+            if (!confirm('Очистить кэш? Это может занять некоторое время.')) return;
+            showNotification('🗑️', 'Кэш очищен', 'success');
+        }
+
+        function resetAll() {
+            if (!confirm('⚠️ Сбросить ВСЕ данные игры? Это необратимо!')) return;
+            if (!confirm('Вы уверены? Это удалит всех пользователей, гильдии и товары!')) return;
+            showNotification('⚠️', 'Сброс данных...', 'error');
+        }
+
+        function viewLogs() {
+            showNotification('📄', 'Логи загружаются...', 'info');
+        }
+
+        function exportStats() {
+            showNotification('📊', 'Экспорт статистики...', 'info');
+        }
+
+        function startGlobalEvent() {
+            showNotification('🎉', 'Глобальное событие запущено!', 'success');
+        }
+        
+        // ============================================================
+        //  УПРАВЛЕНИЕ ОБНОВЛЕНИЯМИ (АДМИН)
+        // ============================================================
+
+        let allUpdates = [];
+
+        async function loadUpdatesAdmin() {
+            try {
+                const resp = await fetch('/api/updates');
+                const data = await resp.json();
+                if (data.success) {
+                    allUpdates = data.updates || [];
+                    renderUpdatesAdmin();
+                }
+            } catch(e) {
+                console.error('Ошибка загрузки обновлений:', e);
+            }
+        }
+
+        function renderUpdatesAdmin() {
+            const tbody = document.getElementById('updatesTableBody');
+            tbody.innerHTML = '';
+            document.getElementById('updatesCount').textContent = allUpdates.length;
+
+            if (allUpdates.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text-muted);">📋 Нет записей об обновлениях</td></tr>`;
+                return;
+            }
+
+            const sorted = [...allUpdates].sort((a, b) => b.version - a.version);
+            sorted.forEach(u => {
+                const tr = document.createElement('tr');
+                const date = new Date(u.date).toLocaleDateString('ru-RU');
+                const tagsHtml = (u.tags || []).map(t => 
+                    `<span style="font-size:0.6rem; padding:1px 10px; border-radius:12px; background:rgba(0,255,204,0.05); border:1px solid rgba(0,255,204,0.08); color:var(--primary);">${t}</span>`
+                ).join(' ');
+
+                tr.innerHTML = `
+                    <td style="font-weight:700; color:var(--accent-gold);">v${u.version}</td>
+                    <td>${u.title}</td>
+                    <td style="color:var(--text-muted); font-size:0.85rem;">${date}</td>
+                    <td>${tagsHtml || '—'}</td>
+                    <td>
+                        <button class="btn btn-gold btn-sm" onclick="editUpdate(${u.version})">✎</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteUpdate(${u.version})">✕</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openAddUpdateModal() {
+            document.getElementById('updateModalTitle').textContent = '📋 Добавить обновление';
+            document.getElementById('updateModalSubtitle').textContent = 'Создайте новую запись в логе обновлений';
+            document.getElementById('editUpdateVersion').value = '';
+            document.getElementById('uVersion').value = '';
+            document.getElementById('uVersion').disabled = false;
+            document.getElementById('uTitle').value = '';
+            document.getElementById('uDescription').value = '';
+            document.getElementById('uTags').value = '';
+            document.getElementById('updateModal').classList.add('active');
+        }
+
+        function editUpdate(version) {
+            const update = allUpdates.find(u => u.version === version);
+            if (!update) return;
+
+            document.getElementById('updateModalTitle').textContent = '✏️ Редактировать обновление';
+            document.getElementById('updateModalSubtitle').textContent = `Редактирование: v${update.version}`;
+            document.getElementById('editUpdateVersion').value = version;
+            document.getElementById('uVersion').value = version;
+            document.getElementById('uVersion').disabled = true;
+            document.getElementById('uTitle').value = update.title;
+            document.getElementById('uDescription').value = update.description || '';
+            document.getElementById('uTags').value = (update.tags || []).join(', ');
+            document.getElementById('updateModal').classList.add('active');
+        }
+
+        function closeUpdateModal() {
+            document.getElementById('updateModal').classList.remove('active');
+        }
+
+        function saveUpdate(event) {
+            event.preventDefault();
+            const version = parseInt(document.getElementById('uVersion').value);
+            const title = document.getElementById('uTitle').value.trim();
+            const description = document.getElementById('uDescription').value.trim();
+            const tags = document.getElementById('uTags').value.split(',').map(t => t.trim()).filter(t => t);
+
+            if (!version || !title) {
+                showNotification('❌', 'Укажите номер и название', 'error');
+                return;
+            }
+
+            const isEdit = document.getElementById('editUpdateVersion').value !== '';
+            const url = isEdit ? `/api/admin/updates/${version}` : '/api/admin/updates';
+            const method = isEdit ? 'PUT' : 'POST';
+
+            fetch(url, {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify({ version, title, description, tags })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅', data.message, 'success');
+                    closeUpdateModal();
+                    loadUpdatesAdmin();
+                    // Обновляем кэш на главной странице
+                    if (typeof loadUpdates === 'function') loadUpdates();
+                } else {
+                    showNotification('❌', data.message || 'Не удалось сохранить', 'error');
+                }
+            })
+            .catch(e => showNotification('❌', 'Ошибка сервера', 'error'));
+        }
+
+        function deleteUpdate(version) {
+            if (!confirm(`Удалить обновление v${version}?`)) return;
+
+            fetch(`/api/admin/updates/${version}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': 'Bearer ' + adminToken }
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅', data.message, 'success');
+                    loadUpdatesAdmin();
+                    if (typeof loadUpdates === 'function') loadUpdates();
+                } else {
+                    showNotification('❌', data.message || 'Не удалось удалить', 'error');
+                }
+            })
+            .catch(e => showNotification('❌', 'Ошибка сервера', 'error'));
+        }
+
+
+        // ============================================================
+        //  ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+        // ============================================================
+        function formatDuration(ms) {
+            if (ms < 0) ms = 0;
+            const seconds = Math.floor(ms / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const hours = Math.floor(minutes / 60);
+            const days = Math.floor(hours / 24);
+            if (days > 0) return `${days}д ${hours % 24}ч ${minutes % 60}м`;
+            if (hours > 0) return `${hours}ч ${minutes % 60}м`;
+            if (minutes > 0) return `${minutes}м ${seconds % 60}с`;
+            return `${seconds}с`;
+        }
+
+        function showNotification(title, text, type = 'info') {
+            const container = document.getElementById('notif-container') || (() => {
+                const c = document.createElement('div');
+                c.className = 'notif-container';
+                c.id = 'notif-container';
+                document.body.appendChild(c);
+                return c;
+            })();
+
+            const colors = {
+                success: { border: 'rgba(0,255,136,0.2)', icon: '✅' },
+                error: { border: 'rgba(255,59,92,0.2)', icon: '❌' },
+                warning: { border: 'rgba(255,215,0,0.2)', icon: '⚠️' },
+                info: { border: 'rgba(123,97,255,0.2)', icon: 'ℹ️' }
+            };
+
+            const style = colors[type] || colors.info;
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.style.borderColor = style.border;
+            notif.innerHTML = `
+                <span class="notif-icon">${style.icon}</span>
+                <div class="notif-content">
+                    <div class="notif-title">${title}</div>
+                    <div class="notif-text">${text}</div>
+                </div>
+                <button class="notif-close" onclick="this.closest('.notification').remove()">✕</button>
+            `;
+            container.appendChild(notif);
+
+            setTimeout(() => {
+                if (notif.parentNode) {
+                    notif.style.animation = 'notifSlideOut 0.35s ease forwards';
+                    setTimeout(() => notif.remove(), 400);
+                }
+            }, 5000);
+        }
+
+        // ============================================================
+        //  УПРАВЛЕНИЕ СТАТУСАМИ ПОЛЬЗОВАТЕЛЯ (АДМИН)
+        // ============================================================
+
+        function manageUserStatus() {
+            if (!selectedUser) {
+                showNotification('❌', 'Выберите пользователя', 'error');
+                return;
+            }
+
+            const type = document.getElementById('statusType').value;
+            const action = document.getElementById('statusAction').value;
+            const duration = parseInt(document.getElementById('statusDuration').value) || 7;
+
+            if (action === 'add' && (duration < 1 || duration > 365)) {
+                showNotification('❌', 'Длительность должна быть от 1 до 365 дней', 'error');
+                return;
+            }
+
+            fetch(`/api/admin/users/${selectedUser}/status`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify({ type, action, duration })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    const statusText = type === 'vip' ? '⭐ VIP' : '👑 Премиум';
+                    const actionText = action === 'add' ? `добавлен на ${duration} дней` : 'удалён';
+                    showNotification('✅', `${statusText} ${actionText} для ${selectedUser}`, 'success');
+                    selectUser(selectedUser); // Обновляем отображение
+                } else {
+                    showNotification('❌', data.message || 'Не удалось изменить статус', 'error');
+                }
+            })
+            .catch(e => showNotification('❌', 'Ошибка сервера', 'error'));
+        }
+
+        // ===== ОБНОВЛЯЕМ ФУНКЦИЮ selectUser() ДЛЯ ОТОБРАЖЕНИЯ СТАТУСОВ =====
+        function updateUserStatusDisplay(username) {
+            // Пробуем получить статусы из saveData в localStorage
+            let vipText = 'VIP: Неактивен';
+            let premiumText = 'Премиум: Неактивен';
+            let vipClass = 'color:var(--text-muted);';
+            let premiumClass = 'color:var(--text-muted);';
+
+            try {
+                const saveData = JSON.parse(localStorage.getItem('neo_rpg_save') || '{}');
+                
+                // Проверяем VIP
+                if (saveData.vipExpiry && Date.now() < parseInt(saveData.vipExpiry)) {
+                    const remaining = Math.floor((parseInt(saveData.vipExpiry) - Date.now()) / 86400000);
+                    vipText = `VIP: Активен (осталось ${remaining}д)`;
+                    vipClass = 'color:var(--accent-gold);';
+                }
+
+                // Проверяем Премиум
+                if (saveData.premiumExpiry && Date.now() < parseInt(saveData.premiumExpiry)) {
+                    const remaining = Math.floor((parseInt(saveData.premiumExpiry) - Date.now()) / 86400000);
+                    premiumText = `Премиум: Активен (осталось ${remaining}д)`;
+                    premiumClass = 'color:var(--accent-neon);';
+                }
+            } catch(e) {
+                console.warn('Ошибка загрузки статусов из localStorage:', e);
+            }
+
+            document.getElementById('userCurrentVip').innerHTML = vipText;
+            document.getElementById('userCurrentVip').style.cssText = `font-size:0.8rem; ${vipClass}`;
+            document.getElementById('userCurrentPremium').innerHTML = premiumText;
+            document.getElementById('userCurrentPremium').style.cssText = `font-size:0.8rem; ${premiumClass}`;
+        }
+
+        // ============================================================
+        //  УПРАВЛЕНИЕ РЕЙТИНГОМ (АДМИН)
+        // ============================================================
+
+        function manageArenaRating() {
+            if (!selectedUser) {
+                showNotification('❌', 'Выберите пользователя', 'error');
+                return;
+            }
+
+            const action = document.getElementById('arenaAction').value;
+            const value = parseInt(document.getElementById('arenaValue').value) || 10;
+
+            if (action === 'reset') {
+                if (!confirm(`Сбросить рейтинг пользователя ${selectedUser}?`)) return;
+            }
+
+            fetch(`/api/admin/users/${selectedUser}/arena`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken
+                },
+                body: JSON.stringify({ action, value })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    const actionText = action === 'add' ? `добавлено ${value}`
+                        : action === 'remove' ? `отнято ${value}`
+                        : action === 'set' ? `установлен ${value}`
+                        : 'сброшен';
+                    showNotification('🏆', `Рейтинг ${actionText} для ${selectedUser}`, 'success');
+                    selectUser(selectedUser);
+                    updateArenaRatingDisplay(selectedUser);
+                } else {
+                    showNotification('❌', data.message || 'Не удалось изменить рейтинг', 'error');
+                }
+            })
+            .catch(e => showNotification('❌', 'Ошибка сервера', 'error'));
+        }
+
+        function updateArenaRatingDisplay(username) {
+            fetch(`/api/users/${username}`, {
+                headers: { 'Authorization': 'Bearer ' + adminToken }
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    const u = data.user;
+                    const rating = u.arenaRating || 100;
+                    const rank = getRankByRating(rating);
+                    document.getElementById('userArenaRating').textContent = `${rating} ELO (${rank.name})`;
+                }
+            })
+            .catch(e => console.error('Ошибка загрузки рейтинга:', e));
+        }
+
+        function getRankByRating(rating) {
+            const ranks = [
+                { name: 'Рекрут', rating: 0 },
+                { name: 'Страж', rating: 200 },
+                { name: 'Рыцарь', rating: 400 },
+                { name: 'Герой', rating: 650 },
+                { name: 'Легенда', rating: 950 },
+                { name: 'Властелин', rating: 1300 },
+                { name: 'Божество', rating: 1700 },
+                { name: 'Титан', rating: 2200 }
+            ];
+            let result = ranks[0];
+            for (let i = ranks.length - 1; i >= 0; i--) {
+                if (rating >= ranks[i].rating) {
+                    result = ranks[i];
+                    break;
+                }
+            }
+            return result;
+        }
+
+        // ============================================================
+        //  ЗАПУСК
+        // ============================================================
+        window.onload = loginAdmin;
+    </script>
+
+</body>
+</html>
